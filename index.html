@@ -24,9 +24,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <label id="l_marque">Marque<select id="f_marque"></select></label><label id="l_modele">Modèle<select id="f_modele"></select></label>
 <label>Côté<select id="f_cote"></select></label><label>État<select id="f_etat"></select></label>
 
-<label>Emplacement<input id="f_emplacement"></label><label>Autres<input id="f_autres"></label></div>
+<label id="l_emplacement">Emplacement<input id="f_emplacement" list="zones" autocapitalize="characters" autocomplete="off"></label><datalist id="zones"><option>A<option>B<option>C<option>D<option>E<option>F</datalist><label>Autres<input id="f_autres"></label></div>
 <div class="row"><button id="vider">Vider</button></div>
-<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 7<span id="mode"></span></p></main>
+<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 8<span id="mode"></span></p></main>
 <footer><div><button id="ok" hidden>Valider</button><input id="txt" dir="auto" aria-label="Phrase" placeholder="Ou écris / dicte ici avec le clavier" enterkeyhint="go"><button id="mic" disabled>Appuie et parle</button></div></footer>
 <script>
 var Parser=(function(){
@@ -118,7 +118,7 @@ function merge(d,r){var o={};['piece','marque','modele','cote','autres','referen
  for(var k in r)o[k]=(k==='autres'&&d.autres)?d.autres+' '+r.autres:r[k];
  if(r.modele){o.choix=null;o.proche=r.proche||null;}else if(r.choix){o.modele='';o.proche=null;}
  return o;}
-function manque(d){var m=[];if(!d.piece)m.push('piece');if(!d.marque)m.push('marque');if(!d.modele)m.push('modele');if(d.quantite==null||d.quantite==='')m.push('quantite');return m;}
+function manque(d){var m=[];if(!d.piece)m.push('piece');if(!d.marque)m.push('marque');if(!d.modele)m.push('modele');if(d.quantite==null||d.quantite==='')m.push('quantite');if(!String(d.emplacement==null?'':d.emplacement).trim())m.push('emplacement');return m;}
 return{build:build,parse:parse,merge:merge,manque:manque,norm:norm};})();
 var Darija=(function(){
 var A=/[\u0600-\u06FF]/;
@@ -190,28 +190,35 @@ var F=['reference','piece','marque','modele','cote','autres','quantite','emplace
 var A_=/[\u0600-\u06FF]/;function $(i){return document.getElementById(i);}
 function msg(t,c){$('msg').textContent=t;$('msg').className=c||'';}
 var LG='ar';try{LG=localStorage.getItem('lg')||'ar';}catch(e){}
-var T={fr:{piece:'Quelle pièce ?',marque:'Quelle marque ?',modele:'Quel modèle ?',quantite:'Quelle quantité ?',annee:'Quelle année ou version ?',pret:'Prêt. Dis par exemple : référence AB 125, rétroviseur Peugeot 206 gauche, quantité 3, emplacement A12, neuf.',verif:'Vérifie, puis appuie sur le bouton vert pour enregistrer.',valide:'✓ C’est bon, enregistrer',remplace:'Fiche précédente non enregistrée, remplacée.',reprendre:'Reprendre',parle:'Appuie et parle',ecoute:'Je t’écoute…',rien:'Je n’ai rien entendu. Réessaie plus près du téléphone.',rate:'Pas enregistré : ',re:' Appuie sur le bouton vert pour réessayer.',sauve:'Enregistrement…',efface:'effacée',doute:'Mots non compris : ',clav:'Micro : utilise celui du clavier',stop:'Appuie encore quand tu as fini.',arreter:'■ J’ai fini, arrête',sansia:'L’analyse IA ne répond pas, je passe en mode simple. Réessaie.',analyse:'Analyse…',entend:'Je t’entends, continue…',flou:'J’ai entendu du son mais pas compris les mots. Parle plus près, ou change de langue en haut.',occupe:'Le micro est utilisé par une autre application. Ferme-la et réessaie.',reseau:'Pas de connexion pour la reconnaissance vocale. Vérifie Internet.',langue:'Ce téléphone ne reconnaît pas cette langue. Essaie l’autre bouton en haut.',demarre:'Le micro ne démarre pas. Vérifie l’autorisation du micro, puis ouvre la page dans Chrome.',bloque:'Micro bloqué. Autorise-le dans le navigateur, ou touche le champ du bas et utilise le micro du clavier.'},
-ar:{piece:'شنو البياسة؟',marque:'شنو الماركة؟',modele:'شنو الموديل؟',quantite:'شحال الكمية؟',annee:'أشمن عام ولا نوع؟',pret:'واجد. قول مثلا: ريفيرونس AB 125، ريتروفيزور بوجو 206 ليسر، الكمية 3، البلاصة A12، جديد.',verif:'شوف واش كلشي صحيح، وورك على الزر الخضر باش تسجل.',valide:'✓ صحيح، سجل',remplace:'الورقة اللي قبل ما تسجلاتش.',reprendre:'رجع',parle:'ورك وهضر',ecoute:'كنسمعك…',rien:'ما سمعت والو. قرب من التيليفون وعاود.',rate:'ما تسجلش : ',re:' عاود ورك على الزر الخضر.',sauve:'كيتسجل…',efface:'تمسح',doute:'ما فهمتش: ',clav:'استعمل الميكرو ديال الكلافيي',stop:'ملي تسالي ورك مرة خرى.',arreter:'■ ساليت، حبس',sansia:'الذكاء الاصطناعي ما جاوبش، دزت للوضع العادي. عاود.',analyse:'كنحلل…',entend:'كنسمعك، كمل…',flou:'سمعت الصوت ولكن ما فهمتش الكلام. قرب، ولا جرب Français الفوق.',occupe:'الميكرو خدام فشي تطبيق آخر. سدو وعاود.',reseau:'ما كاينش الكونيكسيون. شوف الأنترنيت.',langue:'هاد التيليفون ما كيعرفش الدارجة. جرب Français الفوق.',demarre:'الميكرو ما بغاش يخدم. عطيه الإذن وحل الصفحة ف Chrome.',bloque:'الميكرو مسدود. سمح ليه فالمتصفح، ولا استعمل الميكرو ديال الكلافيي فالخانة لتحت.'}};
+var T={fr:{piece:'Quelle pièce ?',marque:'Quelle marque ?',modele:'Quel modèle ?',quantite:'Quelle quantité ?',emplacement:'Quel emplacement ? A, B, C, D, E ou F',annee:'Quelle année ou version ?',pret:'Prêt. Dis par exemple : référence AB 125, rétroviseur Peugeot 206 gauche, quantité 3, emplacement A.',verif:'Vérifie, puis appuie sur le bouton vert pour enregistrer.',valide:'✓ C’est bon, enregistrer',remplace:'Fiche précédente non enregistrée, remplacée.',reprendre:'Reprendre',parle:'Appuie et parle',ecoute:'Je t’écoute…',rien:'Je n’ai rien entendu. Réessaie plus près du téléphone.',rate:'Pas enregistré : ',re:' Appuie sur le bouton vert pour réessayer.',sauve:'Enregistrement…',efface:'effacée',doute:'Mots non compris : ',clav:'Micro : utilise celui du clavier',stop:'Appuie encore quand tu as fini.',arreter:'■ J’ai fini, arrête',sansia:'L’analyse IA ne répond pas, je passe en mode simple. Réessaie.',analyse:'Analyse…',entend:'Je t’entends, continue…',flou:'J’ai entendu du son mais pas compris les mots. Parle plus près, ou change de langue en haut.',occupe:'Le micro est utilisé par une autre application. Ferme-la et réessaie.',reseau:'Pas de connexion pour la reconnaissance vocale. Vérifie Internet.',langue:'Ce téléphone ne reconnaît pas cette langue. Essaie l’autre bouton en haut.',demarre:'Le micro ne démarre pas. Vérifie l’autorisation du micro, puis ouvre la page dans Chrome.',bloque:'Micro bloqué. Autorise-le dans le navigateur, ou touche le champ du bas et utilise le micro du clavier.'},
+ar:{piece:'شنو البياسة؟',marque:'شنو الماركة؟',modele:'شنو الموديل؟',quantite:'شحال الكمية؟',emplacement:'فين البلاصة؟ A, B, C, D, E, F',annee:'أشمن عام ولا نوع؟',pret:'واجد. قول مثلا: ريفيرونس AB 125، ريتروفيزور بوجو 206 ليسر، الكمية 3، البلاصة A.',verif:'شوف واش كلشي صحيح، وورك على الزر الخضر باش تسجل.',valide:'✓ صحيح، سجل',remplace:'الورقة اللي قبل ما تسجلاتش.',reprendre:'رجع',parle:'ورك وهضر',ecoute:'كنسمعك…',rien:'ما سمعت والو. قرب من التيليفون وعاود.',rate:'ما تسجلش : ',re:' عاود ورك على الزر الخضر.',sauve:'كيتسجل…',efface:'تمسح',doute:'ما فهمتش: ',clav:'استعمل الميكرو ديال الكلافيي',stop:'ملي تسالي ورك مرة خرى.',arreter:'■ ساليت، حبس',sansia:'الذكاء الاصطناعي ما جاوبش، دزت للوضع العادي. عاود.',analyse:'كنحلل…',entend:'كنسمعك، كمل…',flou:'سمعت الصوت ولكن ما فهمتش الكلام. قرب، ولا جرب Français الفوق.',occupe:'الميكرو خدام فشي تطبيق آخر. سدو وعاود.',reseau:'ما كاينش الكونيكسيون. شوف الأنترنيت.',langue:'هاد التيليفون ما كيعرفش الدارجة. جرب Français الفوق.',demarre:'الميكرو ما بغاش يخدم. عطيه الإذن وحل الصفحة ف Chrome.',bloque:'الميكرو مسدود. سمح ليه فالمتصفح، ولا استعمل الميكرو ديال الكلافيي فالخانة لتحت.'}};
 function tr(k){return T[LG][k];}
 function langue(l){LG=l;try{localStorage.setItem('lg',l);}catch(e){}[].forEach.call(document.querySelectorAll('#lg button'),function(b){var y=b.getAttribute('data-l')===l;b.className=y?'on':'';b.setAttribute('aria-pressed',y);});mic();}
 function dire(t,l){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l||(A_.test(t)?'ar-MA':'fr-FR');u.rate=1.1;speechSynthesis.speak(u);}catch(e){}}
 function opts(s,a){s.innerHTML='';[''].concat(a||[]).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);});}
+var ZONES=['A','B','C','D','E','F'];
+var LETTRES={A:'A',AH:'A',HA:'A',B:'B',BE:'B',BEE:'B',BAY:'B',C:'C',CE:'C',SE:'C',SI:'C','C EST':'C',SES:'C',D:'D',DE:'D',DES:'D',DAY:'D',E:'E',EUH:'E',EUX:'E',EU:'E',OEUFS:'E',HEU:'E',F:'F',EFFE:'F',EF:'F','ا':'A','اه':'A','اي':'A','ب':'B','بي':'B','به':'B','با':'B','س':'C','سي':'C','سه':'C','د':'D','دي':'D','ده':'D','دا':'D','او':'E','و':'E','ه':'E','ف':'F','اف':'F','فا':'F'};
+/* reponse courte a « quel emplacement ? » : une lettre, ou un texte libre court */
+function zone(t){var s=t.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[.,!?؟،]/g,' ').replace(/\s+/g,' ').trim();
+ s=s.replace(/^(?:l['’ ]?)?emplacement\s+/i,'').replace(/^(?:ف ?)?(?:ال)?بلاصه\s+/,'');var k=A_.test(s)?s:Parser.norm(s);return Object.prototype.hasOwnProperty.call(LETTRES,k)?LETTRES[k]:'';}
 function show(){F.forEach(function(k){if(k==='modele')opts($('f_modele'),(L.modeles[D.marque]||[]).map(String));$('f_'+k).value=D[k]==null?'':D[k];});
- var used=F.some(function(k){return D[k]!=null&&D[k]!=='';}),m=Parser.manque(D);['piece','marque','modele','quantite'].forEach(function(k){$('l_'+k).classList.toggle('miss',used&&m.indexOf(k)>=0);});
- $('ok').disabled=busy;$('ok').hidden=busy||m.length>0;$('ok').textContent=tr('valide');mic();var c=$('chips');c.innerHTML='';if(avant){var bp=document.createElement('button');bp.textContent='↩ '+tr('reprendre')+' '+[avant.piece,avant.modele].join(' ');bp.onclick=function(){D=avant;avant=null;apres();};c.appendChild(bp);}(D.modele?[]:D.choix||[]).forEach(function(v){var b=document.createElement('button');b.textContent=v;b.onclick=function(){var d0=D.doute;D=Parser.merge(D,{marque:D.marque,modele:String(v)});D.doute=d0;apres();};c.appendChild(b);});}
+ var used=F.some(function(k){return D[k]!=null&&D[k]!=='';}),m=Parser.manque(D);['piece','marque','modele','quantite','emplacement'].forEach(function(k){$('l_'+k).classList.toggle('miss',used&&m.indexOf(k)>=0);});
+ $('ok').disabled=busy;$('ok').hidden=busy||m.length>0;$('ok').textContent=tr('valide');mic();var c=$('chips');c.innerHTML='';if(avant){var bp=document.createElement('button');bp.textContent='↩ '+tr('reprendre')+' '+[avant.piece,avant.modele].join(' ');bp.onclick=function(){D=avant;avant=null;apres();};c.appendChild(bp);}if(m[0]==='emplacement')ZONES.forEach(function(z){var b=document.createElement('button');b.textContent=z;b.style.minWidth='52px';b.setAttribute('aria-label','Emplacement '+z);b.onclick=function(){var d0=D.doute;D=Parser.merge(D,{emplacement:z});D.doute=d0;apres();};c.appendChild(b);});
+ (D.modele?[]:D.choix||[]).forEach(function(v){var b=document.createElement('button');b.textContent=v;b.onclick=function(){var d0=D.doute;D=Parser.merge(D,{marque:D.marque,modele:String(v)});D.doute=d0;apres();};c.appendChild(b);});}
 function apres(){show();var m=Parser.manque(D);
  if(m.length){var q=m[0]==='modele'&&D.choix?tr('annee'):tr(m[0]);msg((D.doute?tr('doute')+D.doute+' — ':'')+q,'q');dire(q);return;}
  if(D.doute){msg(tr('doute')+D.doute+' — '+tr('verif'),'q');dire(tr('verif'));return;}
  if(D.proche){msg(D.proche+' → '+D.modele+'. '+tr('verif'),'q');dire(tr('verif'));return;}
  msg((D.remplace?tr('remplace')+' ':'')+tr('verif'),'q');dire(resume(D),'fr-FR');}
 function resume(d){return [d.piece,d.marque,d.modele,d.cote,d.quantite!=null&&d.quantite!==''?'quantité '+d.quantite:'',d.reference?'référence '+d.reference:'',d.emplacement,d.etat,d.autres].filter(Boolean).join(', ');}
-function entendre(t){if(busy||!L||!t.trim())return;var at=D.piece||D.marque||D.modele?Parser.manque(D)[0]||'':'',cv=Darija.convert(t,L,at);if(!cv.t&&cv.x){msg(tr('doute')+cv.x,'err');return;}if(A_.test(t))t=cv.t;else t=cv.t===Parser.norm(t)?t:cv.t;var n=Parser.norm(t);
+function entendre(t){if(busy||!L||!t.trim())return;if((D.piece||D.marque||D.modele)&&Parser.manque(D)[0]==='emplacement'){var zz=zone(t);if(zz){var dz=D.doute;D=Parser.merge(D,{emplacement:zz});D.doute=dz;apres();return;}}var at=D.piece||D.marque||D.modele?Parser.manque(D)[0]||'':'',cv=Darija.convert(t,L,at);if(!cv.t&&cv.x){msg(tr('doute')+cv.x,'err');return;}if(A_.test(t))t=cv.t;else t=cv.t===Parser.norm(t)?t:cv.t;var n=Parser.norm(t);
  if(/DERNIER$/.test(n)&&/^(ANNULE|EFFACE)R? /.test(n)||/^ANNULER?$/.test(n)&&!F.some(function(k){return D[k]!=null&&D[k]!=='';})){annuler();return;}
  if(/^(VIDER|EFFACER|EFFACE|ANNULER|ANNULE|RECOMMENCER)$/.test(n)){vider();return;}
  if(/^(VALIDER|ENREGISTRER|OUI|OK|VALIDE)$/.test(n)&&!Parser.manque(D).length){save();return;}
  var m=Parser.manque(D),has=!!(D.piece||D.marque||D.modele);
  if(has&&m[0]==='quantite'&&/^\S+( ET)?( \S+)?$/.test(n)){var q=Parser.parse('quantité '+t,ix,{});if(q.quantite!=null&&!q.autres){var d0=D.doute;D=Parser.merge(D,{quantite:q.quantite});D.doute=d0;apres();return;}}
  var r=Parser.parse(t,ix,{marque:D.marque,modele:D.modele,choix:D.choix,attend:has&&m[0]==='modele'?'modele':''});
+ if(has&&m[0]==='emplacement'&&!r.emplacement&&Object.keys(r).join()==='autres'&&r.autres.length<=20)r={emplacement:r.autres};
  var dt=[D.doute,cv.x].filter(Boolean).join(' ');fusion(r);D.doute=dt;apres();}
 /* Une nouvelle phrase complete remplace une fiche complete non validee ; l'ancienne reste recuperable. */
 var avant=null;
@@ -239,7 +246,7 @@ function ecouteIA(){on=true;mic();msg(tr('ecoute')+' '+tr('stop'));$('txt').valu
  function couper(){try{if(nd){nd.onaudioprocess=null;nd.disconnect();}}catch(e){}try{if(flux)flux.getTracks().forEach(function(x){x.stop();});}catch(e){}try{if(cx)cx.close();}catch(e){}}
  function finir(er){if(fin)return;fin=true;stopT();fini=null;arret=null;var sr=cx?cx.sampleRate:0;couper();on=false;
   if(er||!bl.length||!parle){mic();msg(er?tr(er):tr('rien'),'err');return;}
-  busy=true;mic();$('mic').textContent=tr('analyse');msg(tr('analyse'));var f={};F.forEach(function(k){if(D[k]!=null&&D[k]!=='')f[k]=D[k];});if(D.choix)f.choix_possibles=D.choix;
+  busy=true;mic();$('mic').textContent=tr('analyse');msg(tr('analyse'));var f={};F.forEach(function(k){if(D[k]!=null&&D[k]!=='')f[k]=D[k];});if(D.choix)f.choix_possibles=D.choix;var mq=Parser.manque(D);if(Object.keys(f).length&&mq.length)f.question_posee=mq[0];
   appel({action:'entendre',audio:wav(reech(bl,sr)),fiche:f},function(o){busy=false;mic();recu(o||{});},function(e){busy=false;mic();if(/^IA_/.test(e.message)){L.ia=false;modeTxt();mic();if(e.message!=='IA_CLE')setTimeout(function(){L.ia=true;modeTxt();mic();},60000);msg(tr('sansia')+' ('+e.message+')','err');}else msg(e.message,'err');});}
  fini=function(){finir('');};arret=function(){finir('');};
  var pret=false;try{cx=new (window.AudioContext||window.webkitAudioContext)();if(cx.resume)cx.resume();}catch(e){}
@@ -252,6 +259,7 @@ function ecouteIA(){on=true;mic();msg(tr('ecoute')+' '+tr('stop'));$('txt').valu
   so.connect(nd);nd.connect(cx.destination);
  }).catch(function(e){finir(/NotAllowed|Security/.test(e.name)?'bloque':/NotReadable|Abort/.test(e.name)?'occupe':'demarre');});}
 function dans(l,v){if(v==null||v==='')return'';var n=Parser.norm(v);for(var i=0;i<l.length;i++)if(Parser.norm(l[i])===n)return String(l[i]);return'';}
+function f_q(){return D.piece||D.marque||D.modele?Parser.manque(D)[0]||'':'';}
 function recu(o){var t=function(k){return o[k]==null||/^null$/i.test(o[k])?'':String(o[k]).trim();};$('txt').value=t('texte');
  if(o.commande==='annuler'){annuler();return;}if(o.commande==='vider'){vider();return;}
  var r={},x=t('piece');if(x){x=dans(L.pieces,x)||Parser.parse(x,ix,{}).piece;if(x)r.piece=x;}
@@ -262,7 +270,8 @@ function recu(o){var t=function(k){return o[k]==null||/^null$/i.test(o[k])?'':St
   if(r.modele&&!r.marque&&b)r.marque=b;}
  x=dans(L.cotes,t('cote'));var pp=r.piece||D.piece||'';if(/^FEU ARRIERE$|^CABOCHON FEU ARRIERE$/.test(pp))x=x.replace(/^ARRIERE ?/,'');if(/^(OPTIQUE|PHARE SECOURS|ANTIBROUILLARD)$/.test(pp))x=x.replace(/^AVANT ?/,'');if(x)r.cote=x;x=dans(L.etats,t('etat'));if(x)r.etat=x;
  if(/^\d{1,5}$/.test(t('quantite')))r.quantite=+t('quantite');
- if(t('reference'))r.reference=t('reference').toUpperCase().replace(/\s+/g,'');if(t('emplacement'))r.emplacement=t('emplacement').toUpperCase();if(t('autres'))r.autres=Parser.norm(t('autres'));
+ if(t('reference'))r.reference=t('reference').toUpperCase().replace(/\s+/g,'');if(t('emplacement')){var em=t('emplacement').toUpperCase().replace(/^(EMPLACEMENT|ZONE)\s+/,'');r.emplacement=zone(em)||em;}if(t('autres'))r.autres=Parser.norm(t('autres'));
+ if(!r.emplacement&&f_q()==='emplacement'&&t('texte')){var ze=zone(t('texte'));if(ze){r={emplacement:ze};}}
  if(!Object.keys(r).length){if(o.commande==='valider'&&!Parser.manque(D).length){save();return;}msg(tr('flou'),'err');return;}
  fusion(r);apres();}
 function modeTxt(){$('mode').textContent=L&&L.ia?' · analyse IA':' · mode simple';}
