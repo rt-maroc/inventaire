@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 <label>Emplacement<input id="f_emplacement"></label><label>Autres<input id="f_autres"></label></div>
 <div class="row"><button id="vider">Vider</button><button id="ok" class="p" disabled>Enregistrer</button></div>
-<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 5<span id="mode"></span></p></main>
+<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 6<span id="mode"></span></p></main>
 <footer><div><input id="txt" dir="auto" aria-label="Phrase" placeholder="Ou écris / dicte ici avec le clavier" enterkeyhint="go"><button id="mic" disabled>Appuie et parle</button></div></footer>
 <script>
 var Parser=(function(){
@@ -257,7 +257,7 @@ function recu(o){var t=function(k){return o[k]==null||/^null$/i.test(o[k])?'':St
  if(mo||an){var b=ma||(!mo?D.marque:'')||'',li=b?L.modeles[b]:[],ex=dans(li,mo+(an?' '+an:''));
   if(ex)r.modele=ex;else{var p=Parser.parse((b+' '+mo+' '+an).trim(),ix,{marque:D.marque,choix:D.choix,attend:mo?'':'modele'});if(p.marque)r.marque=p.marque;if(p.modele)r.modele=p.modele;if(p.choix)r.choix=p.choix;if(p.proche)r.proche=p.proche;}
   if(r.modele&&!r.marque&&b)r.marque=b;}
- x=dans(L.cotes,t('cote'));if(x)r.cote=x;x=dans(L.etats,t('etat'));if(x)r.etat=x;
+ x=dans(L.cotes,t('cote'));var pp=r.piece||D.piece||'';if(/^FEU ARRIERE$|^CABOCHON FEU ARRIERE$/.test(pp))x=x.replace(/^ARRIERE ?/,'');if(/^(OPTIQUE|PHARE SECOURS|ANTIBROUILLARD)$/.test(pp))x=x.replace(/^AVANT ?/,'');if(x)r.cote=x;x=dans(L.etats,t('etat'));if(x)r.etat=x;
  if(/^\d{1,5}$/.test(t('quantite')))r.quantite=+t('quantite');
  if(t('reference'))r.reference=t('reference').toUpperCase().replace(/\s+/g,'');if(t('emplacement'))r.emplacement=t('emplacement').toUpperCase();if(t('autres'))r.autres=Parser.norm(t('autres'));
  if(!Object.keys(r).length){if(o.commande==='valider'&&!Parser.manque(D).length){save();return;}msg(tr('flou'),'err');return;}
