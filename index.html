@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventaire vocal</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#16243a;font:17px/1.4 Arial,sans-serif;padding-bottom:210px}
+*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#16243a;font:17px/1.4 Arial,sans-serif;padding-bottom:290px}
 header{background:#1f3864;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:18px}header label{font-size:14px;display:flex;gap:7px;align-items:center;min-height:32px}#lg{display:flex}#lg button{height:44px;padding:0 14px;border:1px solid #fff;background:none;color:#fff;font-size:16px;font-weight:bold}#lg button:first-child{border-radius:9px 0 0 9px}#lg button:last-child{border-radius:0 9px 9px 0;border-left:0}#lg button.on{background:#fff;color:#1f3864}header input{width:20px;height:20px}
 main{max-width:560px;margin:auto;padding:12px}
 #msg{padding:12px 14px;border-radius:10px;background:#fff;margin-bottom:12px;min-height:48px}#msg.ok{background:#d9f2e1;color:#0d4a25}#msg.err{background:#fde0dd;color:#7d1a12}#msg.q{background:#fff0c9;color:#5c4100}
@@ -11,12 +11,12 @@ main{max-width:560px;margin:auto;padding:12px}
 h2{font-size:15px;margin:20px 0 6px}#log div{background:#fff;border-radius:8px;padding:9px 12px;margin-bottom:6px;font-size:15px}
 footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #c6cfdb;padding:10px 12px 14px}footer>div{max-width:560px;margin:auto}
 #txt{width:100%;height:44px;border:1px solid #9aa8bb;border-radius:8px;padding:0 10px;font-size:16px;margin-bottom:10px}
-#mic{width:100%;height:84px;border:0;border-radius:16px;background:#c22a1f;color:#fff;font-size:22px;font-weight:bold}#mic.on{background:#14713a}#mic:disabled{background:#8b95a3;opacity:1}
+#ok{width:100%;height:64px;border:0;border-radius:14px;background:#14713a;color:#fff;font-size:21px;font-weight:bold;margin-bottom:10px}#ok[hidden]{display:none}#mic.petit{height:56px;font-size:18px;background:#fff;color:#c22a1f;border:2px solid #c22a1f}#mic{width:100%;height:84px;border:0;border-radius:16px;background:#c22a1f;color:#fff;font-size:22px;font-weight:bold}#mic.on{background:#14713a}#mic:disabled{background:#8b95a3;opacity:1}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a500;outline-offset:1px}
 #porte{position:fixed;inset:0;background:#1f3864;z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}#porte[hidden]{display:none}#porte div{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:340px}#porte input{display:block;width:100%;height:52px;font-size:22px;margin:8px 0;padding:0 12px;border:1px solid #9aa8bb;border-radius:8px}#porte p{margin:0 0 8px;color:#7d1a12;min-height:24px}#porte button{width:100%;height:52px;border:0;border-radius:10px;background:#1f3864;color:#fff;font-size:18px;font-weight:bold}
 </style></head><body>
 <form id="porte" hidden><div><label for="pcode">Code de l’équipe</label><input id="pcode" inputmode="numeric" autocomplete="off"><p id="perr" role="alert"></p><button>Entrer</button></div></form>
-<header><div id="lg" role="group" aria-label="Langue"><button data-l="ar">الدارجة</button><button data-l="fr">Français</button></div><label><input type="checkbox" id="auto" checked>Enregistrer seul</label></header>
+<header><div id="lg" role="group" aria-label="Langue"><button data-l="ar">الدارجة</button><button data-l="fr">Français</button></div><b style="font-size:16px">Inventaire</b></header>
 <main><div id="msg" dir="auto" role="status" aria-live="polite">Chargement des listes…</div><div id="chips"></div>
 <div class="g">
 <label>Référence<input id="f_reference" autocapitalize="characters"></label><label id="l_quantite">Quantité<input id="f_quantite" type="number" min="0" inputmode="numeric"></label>
@@ -25,9 +25,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <label>Côté<select id="f_cote"></select></label><label>État<select id="f_etat"></select></label>
 
 <label>Emplacement<input id="f_emplacement"></label><label>Autres<input id="f_autres"></label></div>
-<div class="row"><button id="vider">Vider</button><button id="ok" class="p" disabled>Enregistrer</button></div>
-<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 6<span id="mode"></span></p></main>
-<footer><div><input id="txt" dir="auto" aria-label="Phrase" placeholder="Ou écris / dicte ici avec le clavier" enterkeyhint="go"><button id="mic" disabled>Appuie et parle</button></div></footer>
+<div class="row"><button id="vider">Vider</button></div>
+<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 7<span id="mode"></span></p></main>
+<footer><div><button id="ok" hidden>Valider</button><input id="txt" dir="auto" aria-label="Phrase" placeholder="Ou écris / dicte ici avec le clavier" enterkeyhint="go"><button id="mic" disabled>Appuie et parle</button></div></footer>
 <script>
 var Parser=(function(){
 var STOP={DE:1,DU:1,DES:1,LA:1,LE:1,LES:1,L:1,D:1,A:1,AU:1,POUR:1,ET:1,UN:1,UNE:1,EN:1,SUR:1,C:0,COTE:1,MODELE:1,MARQUE:1,PIECE:1,ANNEE:1,EST:1,AVEC:1,EUH:1};
@@ -190,20 +190,20 @@ var F=['reference','piece','marque','modele','cote','autres','quantite','emplace
 var A_=/[\u0600-\u06FF]/;function $(i){return document.getElementById(i);}
 function msg(t,c){$('msg').textContent=t;$('msg').className=c||'';}
 var LG='ar';try{LG=localStorage.getItem('lg')||'ar';}catch(e){}
-var T={fr:{piece:'Quelle pièce ?',marque:'Quelle marque ?',modele:'Quel modèle ?',quantite:'Quelle quantité ?',annee:'Quelle année ou version ?',pret:'Prêt. Dis par exemple : référence AB 125, rétroviseur Peugeot 206 gauche, quantité 3, emplacement A12, neuf.',verif:'Vérifie puis appuie sur Enregistrer.',parle:'Appuie et parle',ecoute:'Je t’écoute…',rien:'Je n’ai rien entendu. Réessaie plus près du téléphone.',rate:'Pas enregistré : ',re:' Appuie sur Enregistrer pour réessayer.',sauve:'Enregistrement…',efface:'effacée',doute:'Mots non compris : ',clav:'Micro : utilise celui du clavier',stop:'Appuie encore quand tu as fini.',arreter:'■ J’ai fini, arrête',sansia:'L’analyse IA ne répond pas, je passe en mode simple. Réessaie.',analyse:'Analyse…',entend:'Je t’entends, continue…',flou:'J’ai entendu du son mais pas compris les mots. Parle plus près, ou change de langue en haut.',occupe:'Le micro est utilisé par une autre application. Ferme-la et réessaie.',reseau:'Pas de connexion pour la reconnaissance vocale. Vérifie Internet.',langue:'Ce téléphone ne reconnaît pas cette langue. Essaie l’autre bouton en haut.',demarre:'Le micro ne démarre pas. Vérifie l’autorisation du micro, puis ouvre la page dans Chrome.',bloque:'Micro bloqué. Autorise-le dans le navigateur, ou touche le champ du bas et utilise le micro du clavier.'},
-ar:{piece:'شنو البياسة؟',marque:'شنو الماركة؟',modele:'شنو الموديل؟',quantite:'شحال الكمية؟',annee:'أشمن عام ولا نوع؟',pret:'واجد. قول مثلا: ريفيرونس AB 125، ريتروفيزور بوجو 206 ليسر، الكمية 3، البلاصة A12، جديد.',verif:'شوف واش صحيح وقول صافي.',parle:'ورك وهضر',ecoute:'كنسمعك…',rien:'ما سمعت والو. قرب من التيليفون وعاود.',rate:'ما تسجلش : ',re:' عاود ورك على Enregistrer.',sauve:'كيتسجل…',efface:'تمسح',doute:'ما فهمتش: ',clav:'استعمل الميكرو ديال الكلافيي',stop:'ملي تسالي ورك مرة خرى.',arreter:'■ ساليت، حبس',sansia:'الذكاء الاصطناعي ما جاوبش، دزت للوضع العادي. عاود.',analyse:'كنحلل…',entend:'كنسمعك، كمل…',flou:'سمعت الصوت ولكن ما فهمتش الكلام. قرب، ولا جرب Français الفوق.',occupe:'الميكرو خدام فشي تطبيق آخر. سدو وعاود.',reseau:'ما كاينش الكونيكسيون. شوف الأنترنيت.',langue:'هاد التيليفون ما كيعرفش الدارجة. جرب Français الفوق.',demarre:'الميكرو ما بغاش يخدم. عطيه الإذن وحل الصفحة ف Chrome.',bloque:'الميكرو مسدود. سمح ليه فالمتصفح، ولا استعمل الميكرو ديال الكلافيي فالخانة لتحت.'}};
+var T={fr:{piece:'Quelle pièce ?',marque:'Quelle marque ?',modele:'Quel modèle ?',quantite:'Quelle quantité ?',annee:'Quelle année ou version ?',pret:'Prêt. Dis par exemple : référence AB 125, rétroviseur Peugeot 206 gauche, quantité 3, emplacement A12, neuf.',verif:'Vérifie, puis appuie sur le bouton vert pour enregistrer.',valide:'✓ C’est bon, enregistrer',remplace:'Fiche précédente non enregistrée, remplacée.',reprendre:'Reprendre',parle:'Appuie et parle',ecoute:'Je t’écoute…',rien:'Je n’ai rien entendu. Réessaie plus près du téléphone.',rate:'Pas enregistré : ',re:' Appuie sur le bouton vert pour réessayer.',sauve:'Enregistrement…',efface:'effacée',doute:'Mots non compris : ',clav:'Micro : utilise celui du clavier',stop:'Appuie encore quand tu as fini.',arreter:'■ J’ai fini, arrête',sansia:'L’analyse IA ne répond pas, je passe en mode simple. Réessaie.',analyse:'Analyse…',entend:'Je t’entends, continue…',flou:'J’ai entendu du son mais pas compris les mots. Parle plus près, ou change de langue en haut.',occupe:'Le micro est utilisé par une autre application. Ferme-la et réessaie.',reseau:'Pas de connexion pour la reconnaissance vocale. Vérifie Internet.',langue:'Ce téléphone ne reconnaît pas cette langue. Essaie l’autre bouton en haut.',demarre:'Le micro ne démarre pas. Vérifie l’autorisation du micro, puis ouvre la page dans Chrome.',bloque:'Micro bloqué. Autorise-le dans le navigateur, ou touche le champ du bas et utilise le micro du clavier.'},
+ar:{piece:'شنو البياسة؟',marque:'شنو الماركة؟',modele:'شنو الموديل؟',quantite:'شحال الكمية؟',annee:'أشمن عام ولا نوع؟',pret:'واجد. قول مثلا: ريفيرونس AB 125، ريتروفيزور بوجو 206 ليسر، الكمية 3، البلاصة A12، جديد.',verif:'شوف واش كلشي صحيح، وورك على الزر الخضر باش تسجل.',valide:'✓ صحيح، سجل',remplace:'الورقة اللي قبل ما تسجلاتش.',reprendre:'رجع',parle:'ورك وهضر',ecoute:'كنسمعك…',rien:'ما سمعت والو. قرب من التيليفون وعاود.',rate:'ما تسجلش : ',re:' عاود ورك على الزر الخضر.',sauve:'كيتسجل…',efface:'تمسح',doute:'ما فهمتش: ',clav:'استعمل الميكرو ديال الكلافيي',stop:'ملي تسالي ورك مرة خرى.',arreter:'■ ساليت، حبس',sansia:'الذكاء الاصطناعي ما جاوبش، دزت للوضع العادي. عاود.',analyse:'كنحلل…',entend:'كنسمعك، كمل…',flou:'سمعت الصوت ولكن ما فهمتش الكلام. قرب، ولا جرب Français الفوق.',occupe:'الميكرو خدام فشي تطبيق آخر. سدو وعاود.',reseau:'ما كاينش الكونيكسيون. شوف الأنترنيت.',langue:'هاد التيليفون ما كيعرفش الدارجة. جرب Français الفوق.',demarre:'الميكرو ما بغاش يخدم. عطيه الإذن وحل الصفحة ف Chrome.',bloque:'الميكرو مسدود. سمح ليه فالمتصفح، ولا استعمل الميكرو ديال الكلافيي فالخانة لتحت.'}};
 function tr(k){return T[LG][k];}
 function langue(l){LG=l;try{localStorage.setItem('lg',l);}catch(e){}[].forEach.call(document.querySelectorAll('#lg button'),function(b){var y=b.getAttribute('data-l')===l;b.className=y?'on':'';b.setAttribute('aria-pressed',y);});mic();}
 function dire(t,l){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l||(A_.test(t)?'ar-MA':'fr-FR');u.rate=1.1;speechSynthesis.speak(u);}catch(e){}}
 function opts(s,a){s.innerHTML='';[''].concat(a||[]).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);});}
 function show(){F.forEach(function(k){if(k==='modele')opts($('f_modele'),(L.modeles[D.marque]||[]).map(String));$('f_'+k).value=D[k]==null?'':D[k];});
  var used=F.some(function(k){return D[k]!=null&&D[k]!=='';}),m=Parser.manque(D);['piece','marque','modele','quantite'].forEach(function(k){$('l_'+k).classList.toggle('miss',used&&m.indexOf(k)>=0);});
- $('ok').disabled=busy||m.length>0;var c=$('chips');c.innerHTML='';(D.modele?[]:D.choix||[]).forEach(function(v){var b=document.createElement('button');b.textContent=v;b.onclick=function(){var d0=D.doute;D=Parser.merge(D,{marque:D.marque,modele:String(v)});D.doute=d0;apres();};c.appendChild(b);});}
+ $('ok').disabled=busy;$('ok').hidden=busy||m.length>0;$('ok').textContent=tr('valide');mic();var c=$('chips');c.innerHTML='';if(avant){var bp=document.createElement('button');bp.textContent='↩ '+tr('reprendre')+' '+[avant.piece,avant.modele].join(' ');bp.onclick=function(){D=avant;avant=null;apres();};c.appendChild(bp);}(D.modele?[]:D.choix||[]).forEach(function(v){var b=document.createElement('button');b.textContent=v;b.onclick=function(){var d0=D.doute;D=Parser.merge(D,{marque:D.marque,modele:String(v)});D.doute=d0;apres();};c.appendChild(b);});}
 function apres(){show();var m=Parser.manque(D);
  if(m.length){var q=m[0]==='modele'&&D.choix?tr('annee'):tr(m[0]);msg((D.doute?tr('doute')+D.doute+' — ':'')+q,'q');dire(q);return;}
  if(D.doute){msg(tr('doute')+D.doute+' — '+tr('verif'),'q');dire(tr('verif'));return;}
  if(D.proche){msg(D.proche+' → '+D.modele+'. '+tr('verif'),'q');dire(tr('verif'));return;}
- if($('auto').checked)save();else{msg(tr('verif'),'q');dire(resume(D));}}
+ msg((D.remplace?tr('remplace')+' ':'')+tr('verif'),'q');dire(resume(D),'fr-FR');}
 function resume(d){return [d.piece,d.marque,d.modele,d.cote,d.quantite!=null&&d.quantite!==''?'quantité '+d.quantite:'',d.reference?'référence '+d.reference:'',d.emplacement,d.etat,d.autres].filter(Boolean).join(', ');}
 function entendre(t){if(busy||!L||!t.trim())return;var at=D.piece||D.marque||D.modele?Parser.manque(D)[0]||'':'',cv=Darija.convert(t,L,at);if(!cv.t&&cv.x){msg(tr('doute')+cv.x,'err');return;}if(A_.test(t))t=cv.t;else t=cv.t===Parser.norm(t)?t:cv.t;var n=Parser.norm(t);
  if(/DERNIER$/.test(n)&&/^(ANNULE|EFFACE)R? /.test(n)||/^ANNULER?$/.test(n)&&!F.some(function(k){return D[k]!=null&&D[k]!=='';})){annuler();return;}
@@ -212,8 +212,11 @@ function entendre(t){if(busy||!L||!t.trim())return;var at=D.piece||D.marque||D.m
  var m=Parser.manque(D),has=!!(D.piece||D.marque||D.modele);
  if(has&&m[0]==='quantite'&&/^\S+( ET)?( \S+)?$/.test(n)){var q=Parser.parse('quantité '+t,ix,{});if(q.quantite!=null&&!q.autres){var d0=D.doute;D=Parser.merge(D,{quantite:q.quantite});D.doute=d0;apres();return;}}
  var r=Parser.parse(t,ix,{marque:D.marque,modele:D.modele,choix:D.choix,attend:has&&m[0]==='modele'?'modele':''});
- var dt=[D.doute,cv.x].filter(Boolean).join(' ');D=Parser.merge(D,r);D.doute=dt;apres();}
-function vider(){D={};pend=null;$('txt').value='';show();msg(tr('pret'));}
+ var dt=[D.doute,cv.x].filter(Boolean).join(' ');fusion(r);D.doute=dt;apres();}
+/* Une nouvelle phrase complete remplace une fiche complete non validee ; l'ancienne reste recuperable. */
+var avant=null;
+function fusion(r){if(r.piece&&(r.modele||r.choix)&&!Parser.manque(D).length){avant=D;D=Parser.merge({},r);D.remplace=1;}else D=Parser.merge(D,r);}
+function vider(){D={};avant=null;pend=null;$('txt').value='';show();msg(tr('pret'));}
 function ident(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function save(){if(busy||Parser.manque(D).length)return;busy=true;var d={};F.forEach(function(k){d[k]=D[k]==null?'':String(D[k]);});
  var key=JSON.stringify(d);if(!pend||pend.key!==key)pend={key:key,id:ident()};d.id=pend.id;show();mic();msg(tr('sauve'));
@@ -221,7 +224,7 @@ function save(){if(busy||Parser.manque(D).length)return;busy=true;var d={};F.for
  .withFailureHandler(function(e){busy=false;show();mic();msg(tr('rate')+e.message+tr('re'),'err');dire(tr('rate'));}).ajouter(d);}
 function journal(){var g=$('log');g.innerHTML='';last.slice(0,8).forEach(function(x){var v=document.createElement('div');v.textContent='Ligne '+x.ligne+' : '+resume(x.d);g.appendChild(v);});if(!last.length)g.innerHTML='<div>Aucun pour le moment.</div>';$('undo').disabled=!last.length||busy;}
 function annuler(){if(!last.length||busy)return;busy=true;$('undo').disabled=true;mic();google.script.run.withSuccessHandler(function(){busy=false;var x=last.shift();journal();mic();msg('Ligne '+x.ligne+' effacée.','ok');dire('Effacé');}).withFailureHandler(function(e){busy=false;journal();mic();msg(e.message,'err');}).annuler(last[0].ligne,last[0].d);}
-function mic(){var b=$('mic'),SR=window.SpeechRecognition||window.webkitSpeechRecognition||(L&&L.ia);b.disabled=!L||busy||!SR;b.className=on?'on':'';b.textContent=!SR?tr('clav'):on?tr('arreter'):tr('parle');}
+function mic(){var b=$('mic'),SR=window.SpeechRecognition||window.webkitSpeechRecognition||(L&&L.ia);b.disabled=!L||busy||!SR;b.className=on?'on':(L&&!busy&&ix&&!Parser.manque(D).length?'petit':'');b.textContent=!SR?tr('clav'):on?tr('arreter'):tr('parle');}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function note(t){var c=Darija.convert(t,L,''),p=Parser.parse(c.t,ix,{marque:D.marque,modele:D.modele,choix:D.choix,attend:''});return (p.piece?3:0)+(p.marque?2:0)+(p.modele?3:p.choix?1.5:0)+(p.cote?1:0)+(p.quantite!=null?1.5:0)+(p.etat?1:0)+(p.emplacement?1:0)-(p.autres?p.autres.split(' ').length*.5:0)-(c.x?c.x.split(' ').length*.7:0);}
 function meilleur(r,av){var b='',bs=-99;for(var i=0;i<r.length;i++){var t=(r[i].transcript||'').trim();if(!t)continue;var s=0;try{s=note((av?av+' ':'')+t);}catch(e){}s-=i*.05;if(s>bs){bs=s;b=t;}}return b;}
@@ -261,7 +264,7 @@ function recu(o){var t=function(k){return o[k]==null||/^null$/i.test(o[k])?'':St
  if(/^\d{1,5}$/.test(t('quantite')))r.quantite=+t('quantite');
  if(t('reference'))r.reference=t('reference').toUpperCase().replace(/\s+/g,'');if(t('emplacement'))r.emplacement=t('emplacement').toUpperCase();if(t('autres'))r.autres=Parser.norm(t('autres'));
  if(!Object.keys(r).length){if(o.commande==='valider'&&!Parser.manque(D).length){save();return;}msg(tr('flou'),'err');return;}
- D=Parser.merge(D,r);apres();}
+ fusion(r);apres();}
 function modeTxt(){$('mode').textContent=L&&L.ia?' · analyse IA':' · mode simple';}
 $('mic').onclick=function(){if(on){if(arret)arret();return;}try{speechSynthesis.cancel();}catch(e){}
  if(L.ia&&window.isSecureContext&&navigator.mediaDevices){ecouteIA();return;}
