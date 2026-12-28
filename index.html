@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="fr"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventaire vocal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#16243a;font:17px/1.4 Arial,sans-serif;padding-bottom:210px}
+header{background:#1f3864;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:18px}header label{font-size:14px;display:flex;gap:7px;align-items:center;min-height:32px}#lg{display:flex}#lg button{height:44px;padding:0 14px;border:1px solid #fff;background:none;color:#fff;font-size:16px;font-weight:bold}#lg button:first-child{border-radius:9px 0 0 9px}#lg button:last-child{border-radius:0 9px 9px 0;border-left:0}#lg button.on{background:#fff;color:#1f3864}header input{width:20px;height:20px}
+main{max-width:560px;margin:auto;padding:12px}
+#msg{padding:12px 14px;border-radius:10px;background:#fff;margin-bottom:12px;min-height:48px}#msg.ok{background:#d9f2e1;color:#0d4a25}#msg.err{background:#fde0dd;color:#7d1a12}#msg.q{background:#fff0c9;color:#5c4100}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#chips button{background:#fff;border:2px solid #1f3864;color:#1f3864;border-radius:22px;padding:9px 14px;font-size:16px;font-weight:bold}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;padding:14px;border-radius:12px}.w{grid-column:1/3}
+.g label{font-size:13px;color:#4a5a72;display:block}.g input,.g select{display:block;width:100%;height:46px;margin-top:3px;border:1px solid #9aa8bb;border-radius:8px;padding:0 10px;font-size:17px;color:#16243a;background:#fff}.miss input,.miss select{border:2px solid #d08a00;background:#fffaf0}
+.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1;height:50px;border-radius:10px;font-size:17px;font-weight:bold;border:1px solid #1f3864;background:#fff;color:#1f3864}.row .p{background:#1f3864;color:#fff}button:disabled{opacity:.45}
+h2{font-size:15px;margin:20px 0 6px}#log div{background:#fff;border-radius:8px;padding:9px 12px;margin-bottom:6px;font-size:15px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #c6cfdb;padding:10px 12px 14px}footer>div{max-width:560px;margin:auto}
+#txt{width:100%;height:44px;border:1px solid #9aa8bb;border-radius:8px;padding:0 10px;font-size:16px;margin-bottom:10px}
+#mic{width:100%;height:84px;border:0;border-radius:16px;background:#c22a1f;color:#fff;font-size:22px;font-weight:bold}#mic.on{background:#14713a}#mic:disabled{background:#8b95a3;opacity:1}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a500;outline-offset:1px}
+#porte{position:fixed;inset:0;background:#1f3864;z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}#porte[hidden]{display:none}#porte div{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:340px}#porte input{display:block;width:100%;height:52px;font-size:22px;margin:8px 0;padding:0 12px;border:1px solid #9aa8bb;border-radius:8px}#porte p{margin:0 0 8px;color:#7d1a12;min-height:24px}#porte button{width:100%;height:52px;border:0;border-radius:10px;background:#1f3864;color:#fff;font-size:18px;font-weight:bold}
+</style></head><body>
+<form id="porte" hidden><div><label for="pcode">Code de l’équipe</label><input id="pcode" inputmode="numeric" autocomplete="off"><p id="perr" role="alert"></p><button>Entrer</button></div></form>
+<header><div id="lg" role="group" aria-label="Langue"><button data-l="ar">الدارجة</button><button data-l="fr">Français</button></div><label><input type="checkbox" id="auto" checked>Enregistrer seul</label></header>
+<main><div id="msg" dir="auto" role="status" aria-live="polite">Chargement des listes…</div><div id="chips"></div>
+<div class="g">
+<label>Référence<input id="f_reference" autocapitalize="characters"></label><label id="l_quantite">Quantité<input id="f_quantite" type="number" min="0" inputmode="numeric"></label>
+<label class="w" id="l_piece">Pièce<select id="f_piece"></select></label>
+<label id="l_marque">Marque<select id="f_marque"></select></label><label id="l_modele">Modèle<select id="f_modele"></select></label>
+<label>Côté<select id="f_cote"></select></label><label>État<select id="f_etat"></select></label>
+
+<label>Emplacement<input id="f_emplacement"></label><label>Autres<input id="f_autres"></label></div>
+<div class="row"><button id="vider">Vider</button><button id="ok" class="p" disabled>Enregistrer</button></div>
+<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 4</p></main>
+<footer><div><input id="txt" dir="auto" aria-label="Phrase" placeholder="Ou écris / dicte ici avec le clavier" enterkeyhint="go"><button id="mic" disabled>Appuie et parle</button></div></footer>
+<script>
+var Parser=(function(){
+var STOP={DE:1,DU:1,DES:1,LA:1,LE:1,LES:1,L:1,D:1,A:1,AU:1,POUR:1,ET:1,UN:1,UNE:1,EN:1,SUR:1,C:0,COTE:1,MODELE:1,MARQUE:1,PIECE:1,ANNEE:1,EST:1,AVEC:1,EUH:1};
+var NUM={ZERO:0,UN:1,UNE:1,DEUX:2,TROIS:3,QUATRE:4,CINQ:5,SIX:6,SEPT:7,HUIT:8,NEUF:9,DIX:10,ONZE:11,DOUZE:12,TREIZE:13,QUATORZE:14,QUINZE:15,SEIZE:16,VINGT:20,TRENTE:30,QUARANTE:40,CINQUANTE:50,SOIXANTE:60,CENT:100};
+var PSYN={'PHARE':'OPTIQUE','PHARE AVANT':'OPTIQUE','FEU AVANT':'OPTIQUE','OPTIQUE AVANT':'OPTIQUE','FEUX ARRIERE':'FEU ARRIERE','FEUX ARRIERES':'FEU ARRIERE','PHARE ARRIERE':'FEU ARRIERE','RETRO':'RETROVISEUR','MIROIR':'GLACE RETROVISEUR','GLACE':'GLACE RETROVISEUR','MIROIR RETROVISEUR':'GLACE RETROVISEUR','PARE CHOC':'PARE-CHOCS','PAR CHOC':'PARE-CHOCS','PARECHOC':'PARE-CHOCS','PARE CHOCS':'PARE-CHOCS','HAYON':'MALLE','COFFRE':'MALLE','PORTIERE':'PORTE','PHARE ANTIBROUILLARD':'ANTIBROUILLARD','FEU ANTIBROUILLARD':'ANTIBROUILLARD','PHARE ANTI BROUILLARD':'ANTIBROUILLARD','FACE AVANT':'MASQUE','POSTE RADIO':'POSTE ANDROID','ECRAN ANDROID':'POSTE ANDROID','COQUE RETROVISEUR':'CACHE RETROVISEUR','REPETITEUR':'CLIGNOTANT RETROVISEUR','CATAPHOTE':'CATADIOPTRE','CATAFOOT':'CATADIOPTRE','LEVE GLACE':'','PARE BOUE':'PARE-BOUE'};
+var BSYN={'VW':'VOLKSWAGEN','MERCEDES BENZ':'MERCEDES','ALFA':'ALFA ROMEO','RANGE ROVER':'LAND ROVER','LANDROVER':'LAND ROVER','CHEVROLETTE':'CHEVROLET','VOLSWAGEN':'VOLKSWAGEN','HUNDAI':'HYUNDAI','IUNDAI':'HYUNDAI','PEUGOT':'PEUGEOT','UNIVERSELLE':'UNIVERSEL'};
+var SSYN={'DROITE':'DROIT','GAUCHE':'GAUCHE','DROIT':'DROIT','AVANT':'AVANT','ARRIERE':'ARRIERE','DEVANT':'AVANT','DERRIERE':'ARRIERE'};
+var ESYN={NEUF:'NEUF',NEUVE:'NEUF',NEUFS:'NEUF',NEUVES:'NEUF',OCCASION:'OCCASION',OCCAZ:'OCCASION',RAYE:'RAYE',RAYEE:'RAYE',CASSE:'CASSE',CASSEE:'CASSE',INCOMPLET:'INCOMPLET',INCOMPLETE:'INCOMPLET'};
+function norm(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\+/g,' PLUS ').replace(/[^A-Z0-9]+/g,' ').trim();}
+function core(s){return norm(s).split(' ').filter(function(w){return w&&!STOP[w];}).join('');}
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return 99;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var q=[i];for(j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length];}
+function score(h,k){if(!h||!k)return 0;if(h===k)return 100+k.length;if(h.replace(/\D/g,'')!==k.replace(/\D/g,''))return 0;
+ if(k.length>=5&&(h===k+'S'||k===h+'S'||h===k+'E'))return 90+k.length;
+ var m=k.length>=9?2:k.length>=6?1:0;if(!m||h[0]!==k[0])return 0;var d=lev(h,k,m);return d<=m?60-d*5+k.length:0;}
+/* cherche le meilleur candidat [{k:cle,v:valeur}] dans les mots t ; renvoie {v,i,n} */
+function find(t,c){var best=null;for(var i=0;i<t.length;i++){if(STOP[t[i]]&&t[i]!=='A')continue;for(var n=1;n<=7&&i+n<=t.length;n++){if(n>1&&STOP[t[i+n-1]])continue;var h=t.slice(i,i+n).filter(function(w){return !STOP[w];}).join('');for(var x=0;x<c.length;x++){var s=score(h,c[x].k);if(s&&(!best||s>best.s||(s===best.s&&n<best.n)))best={s:s,v:c[x].v,i:i,n:n};}}}return best;}
+function cut(t,m){t.splice(m.i,m.n);}
+function toNum(w){if(w==null)return null;if(/^\d{1,4}$/.test(w))return +w;return NUM.hasOwnProperty(w)?NUM[w]:null;}
+function split(m){var r=/^(.+?) ((?:19|20)\d\d)$/.exec(m);return r?{b:r[1],y:+r[2]}:{b:m,y:0};}
+function build(L){var pc=L.pieces.map(function(p){return{k:core(p),v:p};});for(var s in PSYN)if(L.pieces.indexOf(PSYN[s])>=0)pc.push({k:core(s),v:PSYN[s]});
+ var bc=[],mc={};Object.keys(L.modeles).forEach(function(b){bc.push({k:core(b),v:b});var g={};L.modeles[b].forEach(function(m){m=String(m);var q=split(m);(g[q.b]=g[q.b]||[]).push({m:m,y:q.y});});
+  var a=[];Object.keys(g).forEach(function(x){var ks=[x,x.replace(/ L$/,'L')];var nx=norm(x),nb=norm(b);
+   if(nx.indexOf(nb+' ')===0)ks.push(nx.slice(nb.length+1));
+   if(/^CLASS /.test(x)){ks.push(x.replace('CLASS','CLASSE'));var w=/ (W\d+)$/.exec(x);if(w)ks.push(w[1]);var o=x.replace(/ W\d+$/,'');ks.push(o,o.replace('CLASS','CLASSE'));}
+   else if(b==='MERCEDES'){x.split(' ').forEach(function(w){if(w.length>3||/^(GLA|GLC|GLK|CLA|ML)$/.test(w))ks.push(w);});}
+   if(/^GR PATROL/.test(x))ks.push('PATROL');if(/^RANGE ROVER /.test(x))ks.push(x.slice(12));
+   if(x==='TIIDA')ks.push('TIDA');if(x==='X-TRAIL')ks.push('XTRAIL');
+   if(b==='FIAT')ks=ks.concat(ks.map(function(k){return k.replace(/^FIAT /,'');}));ks.forEach(function(k){k=/ ?L$/.test(k)&&b==='FIAT'?norm(k).replace(/ /g,''):core(k);if(!k)return;var e=a.filter(function(z){return z.k===k;})[0];if(e)g[x].forEach(function(o){if(e.v.indexOf(o)<0)e.v.push(o);});else a.push({k:k,v:g[x].slice(),b:b});});});
+  /* famille seule : « Clio », « Golf » -> choix */
+  Object.keys(g).forEach(function(x){var f=/^([A-Z-]{4,}) (?:\d|[A-Z]\d?|[A-Z]\d+|CC|PLUS|EVO)$/.exec(x);if(!f||/^CLASS$/.test(f[1])||f[1]===b)return;var k=core(f[1]);var e=a.filter(function(z){return z.k===k;})[0];if(!e)a.push({k:k,v:g[x].slice(),b:b,fam:1});else if(e.fam)e.v=e.v.concat(g[x]);});
+  mc[b]=a;});
+ for(var s2 in BSYN)if(L.modeles[BSYN[s2]])bc.push({k:core(s2),v:BSYN[s2]});
+ return{pc:pc,bc:bc,mc:mc,L:L};}
+function pickYear(list,t,at){var ys=[],i;for(i=0;i<t.length;i++)if(/^(19[6-9]\d|20[0-3]\d)$/.test(t[i]))ys.push(i);
+ var withY=list.filter(function(o){return o.y;});
+ if(!ys.length)return{m:list.length===1?list[0].m:'',ch:list.length>1?list.map(function(o){return o.m;}):[]};
+ var j=ys.filter(function(i){return i>=at;})[0];if(j==null)j=ys[0];var y=+t[j];
+ var ex=withY.filter(function(o){return o.y===y;});if(ex.length===1){t.splice(j,1);return{m:ex[0].m,ch:[]};}
+ var bases={};list.forEach(function(o){bases[split(o.m).b]=1;});
+ if(list.length===1&&!list[0].y)return{m:list[0].m,ch:[]};
+ if(Object.keys(bases).length>1)return{m:'',ch:list.map(function(o){return o.m;})};
+ var lo=withY.filter(function(o){return o.y<=y;}).sort(function(a,b){return b.y-a.y;})[0];
+ if(lo)return{m:lo.m,ch:[],near:y};
+ return{m:'',ch:list.map(function(o){return o.m;})};}
+function parse(txt,ix,ctx){var a=parse1(txt,ix,ctx,99),n=a._n||0;delete a._n;for(var k=n-1;k>0&&!a.modele;k--){var b=parse1(txt,ix,ctx,k);delete b._n;if(b.modele&&b.reference)return b;}return a;}
+function parse1(txt,ix,ctx,maxRef){ctx=ctx||{};var r={},i,m;var s=norm(txt);
+ (ix.L.alias||[]).forEach(function(a){var k=norm(a[0]);if(k)s=(' '+s+' ').split(' '+k+' ').join(' '+norm(a[1])+' ').trim();});
+ s=s.replace(/\b500 L\b/g,'500L');var t=s.split(' ').filter(Boolean);
+ /* quantites */
+ function qty(field,keys){for(var i=0;i<t.length;i++)for(var x=0;x<keys.length;x++){var k=keys[x];if(t.slice(i,i+k.length).join(' ')!==k.join(' '))continue;var v=toNum(t[i+k.length]);if(v===null)continue;var n=k.length+1;if(/^(VINGT|TRENTE|QUARANTE|CINQUANTE|SOIXANTE)$/.test(t[i+k.length])){var j=i+n;if(t[j]==='ET')j++;var u=toNum(t[j]);if(u!==null&&u>0&&u<20&&!/^\d/.test(t[j])){v+=u;n=j-i+1;}}r[field]=v;t.splice(i,n);if(/^(PIECES?|UNITES?)$/.test(t[i]||''))t.splice(i,1);return;}}
+ /* reference : lettres et chiffres dits apres le mot, jusqu'a la piece ou au mot-cle suivant */
+ var debut={};ix.L.pieces.concat(Object.keys(ix.L.modeles)).forEach(function(p){debut[norm(p).split(' ')[0]]=1;});
+ for(i=0;i<t.length;i++)if(/^(REFERENCE|REF)$/.test(t[i])){var j=i+1,rf=[];while(j<t.length&&rf.length<maxRef&&t[j].length<=14&&(/\d/.test(t[j])||/^[A-Z]{1,3}$/.test(t[j])&&!ESYN[t[j]]&&!debut[t[j]]&&!/^(DE|DU|LA|LE|ET|LED|QTE)$/.test(t[j])||rf.length===0&&/^[A-Z]+$/.test(t[j])&&/\d/.test(t[j+1]||'')&&!ix.pc.concat(ix.bc).some(function(o){return o.k===t[j];}))){rf.push(t[j]);j++;if(rf.length>6)break;}if(rf.length){r.reference=rf.join('');r._n=rf.length;t.splice(i,j-i);}else t.splice(i,1);break;}
+ qty('quantite',[['QUANTITES'],['QUANTITE'],['QTE'],['STOCK']]);
+ if(r.quantite==null)for(i=1;i<t.length;i++)if(/^(PIECES|UNITES?)$/.test(t[i])&&toNum(t[i-1])!==null){r.quantite=toNum(t[i-1]);t.splice(i-1,2);break;}
+ /* etat explicite */
+ for(i=0;i<t.length-1;i++)if(t[i]==='ETAT'){var e=t[i+1]==='9'?'NEUF':ESYN[t[i+1]==='D'?t[i+2]:t[i+1]];if(e){r.etat=e;t.splice(i,t[i+1]==='D'?3:2);}break;}
+ /* champs libres jusqu'au mot-cle suivant */
+ function seg(keys,keep){for(var i=0;i<t.length;i++)if(keys.indexOf(t[i])>=0){var j=i+1;while(j<t.length&&!/^(EMPLACEMENT|AUTRES?|REMARQUES?|QUANTITE|QTE|ETAT|STOCK)$/.test(t[j])&&!(ESYN[t[j]]))j++;var v=t.slice(keep?i:i+1,j).join(' ');t.splice(i,j-i);return v;}return'';}
+ var au=seg(['AUTRE','AUTRES','REMARQUE','REMARQUES']);
+ function lieu(){for(var i=0;i<t.length;i++){if(!/^(EMPLACEMENT|RAYON|ETAGERE)$/.test(t[i]))continue;var a=t[i]==='EMPLACEMENT'?i+1:i,j=a,ch=false;
+  while(j<t.length){var w=t[j];if(/^(RAYON|ETAGERE)$/.test(w)){j++;ch=false;continue;}if(ch||j-a>6)break;if(/^(EMPLACEMENT|AUTRES?|REMARQUES?|QUANTITES?|QTE|ETAT|STOCK|REFERENCE|REF)$/.test(w)||ESYN[w]||SSYN[w]||debut[w]||PSYN[w]||BSYN[w])break;if(/\d/.test(w))ch=true;j++;}
+  var v=t.slice(a,j).join(' ');t.splice(i,Math.max(j,i+1)-i);return v;}return'';}
+ var em=lieu();if(em)r.emplacement=em.replace(/^([A-Z]) (\d+)$/,'$1$2');
+ if(!r.etat)for(i=0;i<t.length;i++)if(ESYN[t[i]]){r.etat=ESYN[t[i]];t.splice(i,1);if(t[i-1]==='D')t.splice(i-1,1);break;}
+ /* piece, marque, modele */
+ var b=ctx.marque||'';
+ for(i=0;i<t.length;i++)if(/^(FEUX?|PHARES?)$/.test(t[i])&&t[i+1]!=='ARRIERE'&&t[i+1]!=='AVANT'){for(var z=Math.max(0,i-1);z<=i+2&&z<t.length;z++)if((t[z]==='ARRIERE'||t[z]==='AVANT')&&(z<i+2||SSYN[t[i+1]])){var mv=t.splice(z,1)[0];if(z<i)i--;t.splice(i+1,0,mv);break;}break;}
+ if(ctx.attend!=='modele'){m=find(t,ix.pc);if(m){r.piece=m.v;var av=m.i>0?toNum(t[m.i-1]):null;if(r.quantite==null&&av!==null&&av<100&&(m.i===1||/^\d+$/.test(t[m.i-2])||SSYN[t[m.i-2]])){r.quantite=av;m.i--;m.n++;}cut(t,m);}}
+ m=find(t,ix.bc);if(m){b=r.marque=m.v;cut(t,m);if(b==='LAND ROVER'){var k0=t.join(' ').replace(/\b(LAND|RANGE) ROVER\b/g,'').split(' ').filter(Boolean);t=k0;}}
+ function model(c,brand){var f=find(t,c);if(!f)return false;var at=f.i;cut(t,f);var p=pickYear(f.v,t,at);r.marque=brand||f.brand;if(p.m)r.modele=p.m;else r.choix=p.ch;if(p.near)r.proche=p.near;return true;}
+ var isNew=r.marque||!ctx.modele||ctx.attend==='modele';
+ if(b&&isNew)model(ix.mc[b]||[],b);
+ else if(!b){var best=null,bb='',tie=false;[0,1].forEach(function(an){if(best)return;Object.keys(ix.mc).forEach(function(x){var f=find(t,ix.mc[x].filter(function(z){return z.k.length>=2&&(an||!/^(19|20)\d\d$/.test(z.k));}));if(f){if(!best||f.s>best.s){best=f;bb=x;tie=false;}else if(f.s===best.s)tie=true;}});});if(best&&!tie)model(ix.mc[bb],bb);}
+ if(!r.modele&&!r.choix&&ctx.choix&&(!r.marque||r.marque===ctx.marque)){for(i=0;i<t.length;i++){var hit=ctx.choix.filter(function(c){return core(c)===core(t.slice(i).join(' '))||(/^(19|20)\d\d$/.test(t[i])&&split(String(c)).y===+t[i]);});if(hit.length===1){r.marque=ctx.marque;r.modele=String(hit[0]);t.splice(i,1);break;}}}
+ if(r.marque&&!r.modele&&!r.choix&&(ix.L.modeles[r.marque]||[]).length===1)r.modele=String(ix.L.modeles[r.marque][0]);
+ if(!r.piece&&ctx.attend==='modele'){m=find(t,ix.pc);if(m&&m.s>=100){r.piece=m.v;cut(t,m);}}
+ /* cote */
+ var sd={};t=t.filter(function(w){var x=SSYN[w];if(x){sd[x]=1;return false;}return true;});
+ var fb=sd.AVANT?'AVANT':sd.ARRIERE?'ARRIERE':'',lr=sd.GAUCHE&&sd.DROIT?'':sd.GAUCHE?'GAUCHE':sd.DROIT?'DROIT':'';
+ if(sd.GAUCHE&&sd.DROIT)t.push('GAUCHE + DROIT');
+ var cs=(fb+' '+lr).trim();if(cs)r.cote=cs;
+ if(r.quantite==null&&r.modele&&!r.proche){var nb=[];t.forEach(function(w,q){if(/^\d{1,2}$/.test(w)||NUM[w]>1)nb.push(q);});if(nb.length===1){r.quantite=toNum(t[nb[0]]);t.splice(nb[0],1);}}
+ var rest=t.filter(function(w){return !STOP[w];}).join(' ');var o=[au,rest].filter(Boolean).join(' ');if(o)r.autres=o;
+ return r;}
+function merge(d,r){var o={};['piece','marque','modele','cote','autres','reference','quantite','emplacement','etat','choix','proche'].forEach(function(k){o[k]=d[k];});
+ if(r.marque&&r.marque!==d.marque){o.modele='';o.choix=null;o.proche=null;}
+ for(var k in r)o[k]=(k==='autres'&&d.autres)?d.autres+' '+r.autres:r[k];
+ if(r.modele){o.choix=null;o.proche=r.proche||null;}else if(r.choix){o.modele='';o.proche=null;}
+ return o;}
+function manque(d){var m=[];if(!d.piece)m.push('piece');if(!d.marque)m.push('marque');if(!d.modele)m.push('modele');if(d.quantite==null||d.quantite==='')m.push('quantite');return m;}
+return{build:build,parse:parse,merge:merge,manque:manque,norm:norm};})();
+var Darija=(function(){
+var A=/[\u0600-\u06FF]/;
+function na(s){return String(s).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ڤۏ]/g,'ف').replace(/[گڭݣڨ]/g,'ك').replace(/پ/g,'ب').replace(/چ/g,'ش').replace(/[ؤ]/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[،؛؟.,!?:;\/-]/g,' ').replace(/([\u0600-\u06FF])(\d)/g,'$1 $2').replace(/(\d)([\u0600-\u06FF])/g,'$1 $2').replace(/\s+/g,' ').trim();}
+var W={};
+function add(txt){txt.trim().split('\n').forEach(function(l){var p=l.split('=');p[1].split('|').forEach(function(k){W[na(k)]=p[0].trim();});});}
+/* pieces */
+add('RETROVISEUR=ريتروفيزور|ريطروفيزور|ريتروفيسور|رتروفيزور|ريترو|رترو|مرايه|مرايات|مراية|مرايا|المرايه ديال الجنب\nGLACE RETROVISEUR=كلاص ريتروفيزور|غلاس ريتروفيزور|كلاس ريتروفيزور|كلاصه|كلاص|غلاس|جاج مرايه|جاج المرايه|زاج المرايه|زاج مرايه|جاج ديال المرايه|زاج ديال المرايه|جاجه ديال المرايه|جاج ريتروفيزور|جاج ديال ريتروفيزور\nCACHE RETROVISEUR=كاش ريتروفيزور|غطا المرايه|غطا ديال المرايه|كوك ريتروفيزور\nCLIGNOTANT RETROVISEUR=كلينيوتون ريتروفيزور|كلينيوطان ريتروفيزور|كلينيوتون ديال المرايه|كلينيوتون المرايه\nOPTIQUE=اوبتيك|ابتيك|اوبتيكات|فار|فارات|الضو القدام|ضو القدام|ضو قدام|الضو ديال القدام|ضو ديال القدام|الضو اللي قدام|فو افان\nFEU ARRIERE=ضو اللور|الضو اللور|ضو لور|ضو ديال اللور|الضو ديال اللور|ضو اللوراني|الضو اللوراني|فو اريير|فو ارير|فو اغيير|فو اريار|فوارير\nPARE-CHOCS=باراشوك|بارشوك|بار شوك|باغ شوك|بارشوكات|بار شوكات|باغشوك\nPHARE SECOURS=فار سوكور|فار دو سوكور|فار سكور\nCLIGNOTANT=كلينيوتون|كلينيوطان|كلينيوتان|كلينيوطون|كلينيو|سينيال|فلاشر\nAILE=جناح|ايل|زيل|ليل|لايل|جنح\nCAPOT=كابو|كبو|كاپو|كبوط|غطا الموتور\nCALANDRE=كالوندر|كالاندر|كلاندر|كالندر|شبكه\nMASQUE=ماسك|لاماسك|ماسكه\nPARE-BOUE=بارابو|بار ابو|باربو|بارا بو\nPORTE=باب|بيبان|بورت|بورطه\nPOIGNEE=بوانيي|بوانيه|بواني|قبضه|يد الباب|ليد ديال الباب|شداده\nCATADIOPTRE=كاتافوت|كاتافوط|كاطافوط\nFIXATION=فيكساسيون|فيكسسيون|شداد\nCACHE=كاش\nGRILLE=كريل|غريل|كري|كريه\nANTIBROUILLARD=انتي برويار|انتيبرويار|انتي بروييار|ضو الضباب|برويار\nACCOUDOIR=اكودوار|اكودوارات\nPOSTE ANDROID=بوست اندرويد|بوسط اندرويد|بوست|بوسط|راديو|اندرويد\nHOUSSE=هوس|هوسات|غلاف|غلافات\nRADIATEUR=رادياتور|راداتور|رادياطور\nMALLE=مال|كوفر|لامال|صندوق|لمال\nBAGUETTE=باكيت|باغيت|باكيط\nFILTRE A AIR=فيلتر دير|فيلتر الهوا|فيلتر ديال الهوا|فيلتر اير\nFILTRE A HUILE=فيلتر الزيت|فيلتر ديال الزيت\nHUILE=زيت|لويل\nSPOILER=سبويلر\nJUPE PARE-CHOCS=جيب\nSUPPORT=سيبور|سوبور');
+/* cotes, etats, mots cles */
+add('DROIT=ليمن|يمن|يمين|ليمين|ليمنيه|يمنيه|يمنه|دروات|دروا\nGAUCHE=ليسر|يسر|يسار|ليسار|يسريه|ليسريه|شمال|كوش|غوش\nAVANT=قدام|قدامي|قدامانيه|قداماني|افان|افون\nARRIERE=لور|ور|ورا|لوراني|لورانيه|وراني|اريير|ارير|اللور\nNEUF=جديد|جديده|جداد|جدد|نوف\nOCCASION=مستعمل|مستعمله|اوكازيون|اوكاز|لافيراي\nRAYE=مخدوش|مخدوشه|محكوك|محكوكه|مخربش|مخربشه|رايي\nCASSE=مهرس|مهرسه|مكسور|مكسوره|مهرسين|كاسي\nINCOMPLET=ناقص|ناقصه|ماكاملش\nQUANTITE=كميه|كاميه|عدد|كونتيتي|كانتيتي\nREFERENCE=ريفيرونس|ريفيرانس|ريفرونس|رفرونس|رفيرونس|رفيرانس|مرجع|ريف\nEMPLACEMENT=بلاصه|بلاصتو|بلاصتها|مكان|مكانو|امبلاسمون|محطوط ف|محطوطه ف|محطوط في\nRAYON=رف|رايون|ريون\nETAGERE=ايطاجير|ايتاجير|مرفع\nAUTRES=ملاحظه|ملحوظه|اوتر\nPIECES=حبات|حبه|بياسات|قطع|وحدات|بياسه\nELECTRIQUE=الكتريك|ايليكتريك|كهربايي|كهربايه|ضو الكهربا\nMANUEL=مانويل|يدوي\nNOIR=كحل|كحله|نوار|اسود\nCHROME=كروم|كرومي\nBLANC=بيض|ابيض|بيضه|بلان\nXENON=كزينون|زينون\nLED=ليد|لاد');
+/* marques */
+add('PEUGEOT=بوجو|بيجو|بوجوت|بيجوت\nRENAULT=رونو|رينو|رونولت\nDACIA=داسيا|داتشيا|داشيا\nCITROEN=ستروين|سيتروين|سيترون|سيتروان|ستروان\nVOLKSWAGEN=فولكسفاكن|فولكسفاغن|فولسفاكن|فولزفاكن|فولكس فاجن|فولكسواجن|فولكس واغن|فولكس|فولزفاغن\nAUDI=اودي|اوديي\nBMW=بي ام دوبل في|بي ام دبليو|بي ام|بيام|بي ام في\nMERCEDES=مرسيدس|ميرسيديس|مرسديس|ميرسيدس|مرسيديس\nFIAT=فيات|فياط\nFORD=فورد|فور\nHYUNDAI=هيونداي|هيوندي|هونداي|هيونداء|يونداي\nKIA=كيا|كييا\nTOYOTA=تويوتا|طويوطا|تيوطا|طيوطا|تويوطا\nNISSAN=نيسان\nHONDA=هوندا\nOPEL=اوبل|اوبيل\nSEAT=سيات|سياط|سييات\nSKODA=سكودا\nSUZUKI=سوزوكي|سوزيكي\nMAZDA=مازدا|مزدا\nMITSUBISHI=ميتسوبيشي|ميتسيبيشي|متسوبيشي\nISUZU=ايسوزو|ايزوزو\nCHEVROLET=شوفرولي|شيفروليه|شيفرولي|شفروليت\nJEEP=جيب شيروكي|جيپ\nALFA ROMEO=الفا روميو|الفا\nIVECO=ايفيكو\nLAND ROVER=لاند روفر|لاند روفير\nRANGE ROVER=رانج روفر|رونج روفر\nVOLVO=فولفو\nCHERY=شيري\nDAEWOO=دايو|دايوو\nDAIHATSU=دايهاتسو\nPORSCHE=بورش\nMINI=ميني\nUNIVERSEL=اونيفيرسيل|انيفرسال|لكلشي|ديال كلشي');
+/* modeles */
+add('CLIO=كليو\nGOLF=كولف|غولف|جولف\nPOLO=بولو\nMEGANE=ميكان|ميجان|ميغان|ميكاني\nKANGOO=كونكو|كانكو|كونغو|كانغو|كانجو\nLOGAN=لوكان|لوغان|لوجان\nDUSTER=داستر|دوستر|ديستر\nDOKKER=دوكر|دوكير\nLODGY=لودجي|لودزي\nSANDERO=سانديرو|سنديرو\nCAPTUR=كابتور|كبتور\nSYMBOL=سيمبول\nEXPRESS=اكسبريس|اكسبرس\nTRAFIC=ترافيك|طرافيك\nMASTER=ماستر|ماسطر\nLAGUNA=لاكونا|لاغونا\nSCENIC=سينيك\nKADJAR=كادجار|قادجار\nFLUENCE=فليونس|فلوونس\nKOLEOS=كوليوس\nTWINGO=توينكو|توينغو\nPARTNER=بارتنر|بارتنير|بارطنير\nBERLINGO=بيرلانكو|بيرلانغو|برلينكو|برلينغو|بيرلينكو|بيرلينغو\nBOXER=بوكسر|بوكسير\nEXPERT=اكسبير|اكسبيرت\nRIFTER=ريفتر\nBIPPER=بيبر|بيبير\nJUMPER=جامبر|جامبير|دجامبر\nJUMPY=جامبي\nNEMO=نيمو\nXSARA=كسارا|اكسارا|كزارا\nPICASSO=بيكاسو\nC-ELYSEE=سي اليزي|سي ايليزي|اليزي\nCACTUS=كاكتوس\nAIRCROSS=ايركروس\nTIPO=تيبو|طيبو\nDOBLO=دوبلو\nFIORINO=فيورينو\nDUCATO=دوكاتو|ديكاتو|دوكاطو\nPUNTO=بونتو|بونطو\nGRAND=كراند|كران|غراند\nUNO=اونو\nPANDA=باندا\nPALIO=باليو\nLINEA=لينيا\nFIESTA=فييستا|فيستا\nFOCUS=فوكيس|فوكوس\nKUGA=كوكا|كوغا|كيكا\nFUSION=فيوجن|فيزيون|فيوزيون\nMONDEO=مونديو\nRANGER=رانجر|رونجر|رينجر\nTRANSIT=ترانزيت|طرانزيت|ترونزيت\nCONNECT=كونيكت|كونكت\nCUSTOM=كوستوم|كاستم|كوسطوم\nYARIS=ياريس|يارس\nCOROLLA=كورولا\nVERSO=فيرسو\nAURIS=اوريس\nHILUX=هيلوكس|هايلوكس\nPRADO=برادو\nRAV4=راف 4|راف فور|راف\nLAND CRUISER=لاند كروزر|لاند كروزير\nAVENSIS=افانسيس|افنسيس\nTUCSON=توسان|توكسون|طوسان\nACCENT=اكسنت|اكسون|اكسانت|اكسينت\nELANTRA=النترا|الانترا|ايلانترا\nSANTA FE=سانتافي|سانتا في|سنتافي\nCRETA=كريتا\nATOS=اتوس|اطوس\nPICANTO=بيكانتو|بيكانطو\nSPORTAGE=سبورتاج|سبورتيج|سبورطاج\nSORENTO=سورينتو|سورنتو\nRIO=ريو\nCERATO=سيراتو\nCEED=سيد\nCADDY=كادي|كاضي\nTIGUAN=تيكوان|تيغوان|تيجوان\nPASSAT=باسات|باساط|پاسات\nJETTA=جيتا|دجيتا\nTOURAN=توران|طوران\nTOUAREG=طوارق|توارق|توارك|تواريك\nCRAFTER=كرافتر\nBORA=بورا\nAMAROK=اماروك\nT-ROC=تي روك\nT-CROSS=تي كروس\nIBIZA=ابيزا|ايبيزا\nLEON=ليون\nATECA=اتيكا\nARONA=ارونا\nFABIA=فابيا\nOCTAVIA=اوكتافيا\nSUPERB=سوبيرب|سوبرب\nCORSA=كورسا\nASTRA=استرا|اسطرا\nINSIGNIA=انسينيا|انسيغنيا\nMOKKA=موكا\nCOMBO=كومبو\nQASHQAI=كاشكاي|قشقاي|كاشكي|قاشقاي\nJUKE=جوك|دجوك\nMICRA=ميكرا\nNAVARA=نافارا\nX-TRAIL=اكس تريل|ايكس تريل|اكستريل|اكس ترايل\nSUNNY=صاني|ساني\nPATROL=باترول|باطرول\nNOTE=نوت\nSPRINTER=سبرينتر|سبرينتير|سبرنتر\nVITO=فيتو\nCLASSE=كلاس\nGIULIETTA=جولييتا|جوليتا|جيليتا\nSWIFT=سويفت\nVITARA=فيتارا\nCELERIO=سيليريو\nCIVIC=سيفيك\nACCORD=اكورد\nCITY=سيتي\nJAZZ=جاز\nPAJERO=باجيرو|پاجيرو\nSPORT=سبور|سبورت\nLANCER=لانسر\nL200=ال 200|ل 200\nH100=اش 100|اتش 100\nCRUZE=كروز\nSPARK=سبارك\nAVEO=افيو\nOPTRA=اوبترا\nDAILY=ديلي|دايلي\nD-MAX=ديماكس|دي ماكس\nEVO=ايفو\nCAMPUS=كامبوس');
+/* mots a ignorer */
+var DROP={};'ديال ديالو ديالها ديالت دال د ديك هاد هادي هادو هادا هدا عندي عندنا عندو كاين كاينه كاينين زيد زيدي سجل دير لي اللي فيه فيها في ف مع و من على ال ل هي هو راه موديل ماركه سنه عام نوع حاله حالتو حالتها جهه جيه طوموبيل طونوبيل ستوك سطوك ليها ليه را يعني ايوا'.split(' ').forEach(function(w){DROP[na(w)]=1;});
+var N={};
+'صفر:0|واحد:1|وحده:1|جوج:2|زوج:2|اتنين:2|اثنين:2|تنين:2|تلاته:3|ثلاثه:3|تلاتا:3|ربعه:4|اربعه:4|ربعا:4|خمسه:5|خمسا:5|سته:6|ستا:6|سبعه:7|سبعا:7|تمنيه:8|تمانيه:8|ثمانيه:8|تمنيا:8|تسعه:9|تسعود:9|تسعا:9|عشره:10|عشرا:10|حداش:11|حضاش:11|طناش:12|تناش:12|تلطاش:13|تلتاش:13|ربعطاش:14|ربعتاش:14|خمسطاش:15|خمستاش:15|سطاش:16|ستاش:16|سبعطاش:17|سبعتاش:17|تمنطاش:18|تمنتاش:18|تسعطاش:19|تسعتاش:19|عشرين:20|تلاتين:30|ثلاثين:30|ربعين:40|اربعين:40|خمسين:50|ستين:60|سبعين:70|تمانين:80|تسعين:90|ميه:100|ميا:100|مايه:100|ميتين:200|ميتاين:200|تلتميه:300|ثلاثميه:300|تلتميا:300|ربعميه:400|ربعميا:400|خمسميه:500|خمسميا:500|ستميه:600|الف:1000|الفين:2000|دو:2|تروا:3|كاتر:4|سانك:5|سيس:6|سيت:7|ويت:8|سان:100'.split('|').forEach(function(p){var q=p.split(':');N[na(q[0])]=+q[1];});
+var LET={'ا':'A','اي':'A','ب':'B','بي':'B','ث':'C','س':'C','سي':'C','د':'D','دي':'D','اف':'F','ف':'F'};
+function sk(s){return s.replace(/[اويهحعى]/g,'').replace(/ب/g,'P').replace(/ف/g,'F').replace(/[تط]/g,'T').replace(/[دضذظ]/g,'D').replace(/ج/g,'J').replace(/ش/g,'X').replace(/[سصزث]/g,'S').replace(/[كقغخ]/g,'K').replace(/ر/g,'R').replace(/ل/g,'L').replace(/م/g,'M').replace(/ن/g,'N').replace(/(.)\1+/g,'$1');}
+function skl(s){return s.replace(/PH/g,'F').replace(/CH/g,'x').replace(/CC(?=[EIY])/g,'KS').replace(/C(?=[EIY])/g,'S').replace(/G(?=[EIY])/g,'J').replace(/X/g,'KS').replace(/x/g,'X').replace(/[AEIOUYH]/g,'').replace(/[CQG]/g,'K').replace(/[BP]/g,'P').replace(/[VW]/g,'F').replace(/Z/g,'S').replace(/(.)\1+/g,'$1');}
+var LAT={LIMEN:'DROIT',LYMEN:'DROIT',LIMNE:'DROIT',LISSER:'GAUCHE',LISER:'GAUCHE',LYSER:'GAUCHE',GDAM:'AVANT',LGDAM:'AVANT',QDAM:'AVANT',LOR:'ARRIERE',LLOR:'ARRIERE',JDID:'NEUF',JDIDA:'NEUF',JOUJ:'DEUX',JUJ:'DEUX',TLATA:'TROIS',REB3A:'QUATRE',KHAMSA:'CINQ',DIAL:'DE',DYAL:'DE',BLASSA:'EMPLACEMENT',BLASA:'EMPLACEMENT'};
+var voc=null,vocL=null;
+function vocab(L){if(vocL===L)return voc;var v={};function put(s){Parser.norm(s).split(' ').forEach(function(w){if(!/^[A-Z]{4,}$/.test(w))return;var k=skl(w);if(k.length<3)return;(v[k]=v[k]||{})[w]=1;});}
+ Object.keys(L.modeles).forEach(function(b){put(b);L.modeles[b].forEach(put);});L.pieces.forEach(put);vocL=L;return voc=v;}
+function vars(w){var a=[w];if(/^ال/.test(w)&&w.length>3)a.push(w.slice(2));if(/^لل/.test(w)&&w.length>4)a.push(w.slice(2),w.slice(1));if(/^[وفبدل]/.test(w)&&w.length>3){a.push(w.slice(1));if(/^.ال/.test(w)&&w.length>5)a.push(w.slice(3));if(/^.ل/.test(w)&&w.length>5)a.push(w.slice(2));}return a;}
+function look(T,o,i,n){var f=vars(o[i]),r=o.slice(i+1,i+n),r2=r.map(function(w){return /^ال/.test(w)&&w.length>3?w.slice(2):w;});for(var x=0;x<f.length;x++)for(var y=0;y<(n>1?2:1);y++){var k=[f[x]].concat(y?r2:r).join(' ');if(Object.prototype.hasOwnProperty.call(T,k))return T[k];}return null;}
+function num(w){if(/^\d+$/.test(w))return null;var v=vars(w);for(var i=0;i<v.length;i++)if(N.hasOwnProperty(v[i])&&(i===0||/^و|^ال/.test(w)))return N[v[i]];return null;}
+/* renvoie {t:texte francais, x:mots non compris} */
+function convert(txt,L,attend){
+ if(!A.test(txt))return{t:Parser.norm(txt).split(' ').map(function(w){return LAT[w]||w;}).join(' '),x:'',brut:txt};
+ var s=na(txt);
+ (L.alias||[]).forEach(function(a){if(A.test(a[0]))s=(' '+s+' ').split(' '+na(a[0])+' ').join(' '+a[1]+' ').trim();});
+ if(/^(اه|ايه|نعم|وخا|واخا|صافي|سجل|سجلها|اوكي)$/.test(s))return{t:'VALIDER',x:''};
+ if(/^(مسح|حيد|امسح)( (اللخر|لخر|الاخير|اللخره|الاخيره))$/.test(s))return{t:'ANNULER LE DERNIER',x:''};
+ if(/^(مسح|حيد|امسح|لا|عاود|بدل)$/.test(s))return{t:'VIDER',x:''};
+ var o=s.split(' '),out=[],un=[],i=0;
+ while(i<o.length){var w=o[i],prev=out[out.length-1]||'',nx=o[i+1]||'';
+  if(!A.test(w)){out.push(w);i++;continue;}
+  if((/^(EMPLACEMENT|RAYON|ETAGERE|REFERENCE)$/.test(prev)||out[out.length-2]==='REFERENCE'&&/^[A-Z]$/.test(prev))&&LET[w]){out.push(LET[w]);i++;continue;}
+  /* lettre + chiffre : سي 3 -> C3, اي 20 -> I20 */
+  if(/^\d+$/.test(nx)||num(nx)!==null&&/^(سي|اي|كيو|اف|دبليو|دوبلفي|جي)$/.test(w)){var q=/^\d+$/.test(nx)?+nx:num(nx),c=null;
+   if(w==='سي'&&q<=5)c='C';else if(w==='كيو'&&q<=8)c='Q';else if(w==='اف'&&q<=99)c='F';else if((w==='دبليو'||w==='دوبلفي')&&q>=100)c='W';else if((w==='اي'||w==='ا')&&q<=8)c='A';else if(w==='اي'&&[10,20,30,40,45].indexOf(q)>=0)c='I';else if(w==='اي'&&q>=36&&q<=99)c='E';else if(w==='ايكس'&&q===35)c='IX';
+   if(c){out.push(c+q);i+=2;continue;}}
+  var hit=null,n;for(n=Math.min(4,o.length-i);n>=1;n--){if(n===1&&DROP[w])break;hit=look(W,o,i,n);if(hit)break;}
+  if(hit&&!(n===1&&num(w)!==null&&!W[w])){out.push(hit);i+=n;continue;}
+  if(num(w)!==null){var tot=0,cur=0,j=i,cnt=0;while(j<o.length){var z=o[j]==='و'&&num(o[j+1]||'')!==null?null:num(o[j]);if(z===null){if(o[j]==='و'&&num(o[j+1]||'')!==null){j++;continue;}break;}
+     if(cnt&&!/^و/.test(o[j])&&o[j-1]!=='و'&&!(z===100||z===1000||cur>=100||tot))break;
+     if(z===100&&cur>0&&cur<10)cur*=100;else if(z===1000){tot+=(cur||1)*1000;cur=0;}else cur+=z;j++;cnt++;}
+   var v=tot+cur;
+   if(v===1&&!/(QUANTITE|EMPLACEMENT|RAYON|ETAGERE)$/.test(prev)&&attend!=='quantite'&&j<o.length&&look(W,o,j,1)!=='PIECES'){i=j;continue;}
+   if(!out.length&&v<100&&j<o.length&&attend!=='modele'&&look(W,o,j,1)!=='PIECES')out.push('QUANTITE');
+   out.push(String(v));i=j;continue;}
+  if(DROP[w]||vars(w).some(function(x){return DROP[x]&&x.length>2;})){i++;continue;}
+  var V=vocab(L),ok=null;vars(w).some(function(x){var k=sk(x);if(k.length>=3&&V[k]){var c=Object.keys(V[k]);if(c.length===1){ok=c[0];return true;}}return false;});
+  if(ok)out.push(ok);else un.push(w);i++;}
+ /* « 2 ديال المرايات » : nombre en tete = quantite */
+ if(/^\d{1,2}$/.test(out[0])&&/^\d/.test(o[0])&&out.length>1&&attend!=='modele'&&out[1]!=='PIECES')out.unshift('QUANTITE');
+ return{t:out.join(' '),x:un.join(' ')};}
+return{convert:convert,W:W};})();
+var LIEN='https://script.google.com/macros/s/AKfycbzjm8puphPZ83YSsccyFY_ZdStwthTziA8nD-na-ADkHzx7TkE_kfFFvu8q6KJb89I/exec';
+var CODE='';try{CODE=localStorage.getItem('code')||'';}catch(e){}
+function appel(q,ok,ko){q.code=CODE;var c=window.AbortController?new AbortController():null,h=setTimeout(function(){if(c)c.abort();},40000);
+ fetch(LIEN,{method:'POST',body:JSON.stringify(q),signal:c?c.signal:undefined}).then(function(r){return r.json();}).then(function(j){clearTimeout(h);if(j.ok)ok(j.r);else if(j.erreur==='CODE')demander(!!q.code);else ko({message:j.erreur});},function(){clearTimeout(h);ko({message:'connexion impossible.'});});}
+function demander(faux){$('porte').hidden=false;$('perr').textContent=faux?'Code incorrect.':'';$('pcode').focus();}
+var google={script:{get run(){var ok,ko,o={withSuccessHandler:function(f){ok=f;return o;},withFailureHandler:function(f){ko=f;return o;},listes:function(){if(!CODE){demander(false);return;}appel({action:'listes'},ok,ko);},ajouter:function(d){appel({action:'ajouter',d:d},ok,ko);},annuler:function(l,d){appel({action:'annuler',ligne:l,d:d},ok,ko);}};return o;}}};
+
+var F=['reference','piece','marque','modele','cote','autres','quantite','emplacement','etat'],D={},ix,L,last=[],busy=false,rec=null,on=false,pend=null;
+var A_=/[\u0600-\u06FF]/;function $(i){return document.getElementById(i);}
+function msg(t,c){$('msg').textContent=t;$('msg').className=c||'';}
+var LG='ar';try{LG=localStorage.getItem('lg')||'ar';}catch(e){}
+var T={fr:{piece:'Quelle pièce ?',marque:'Quelle marque ?',modele:'Quel modèle ?',quantite:'Quelle quantité ?',annee:'Quelle année ou version ?',pret:'Prêt. Dis par exemple : référence AB 125, rétroviseur Peugeot 206 gauche, quantité 3, emplacement A12, neuf.',verif:'Vérifie puis appuie sur Enregistrer.',parle:'Appuie et parle',ecoute:'Je t’écoute…',rien:'Je n’ai rien entendu. Réessaie plus près du téléphone.',rate:'Pas enregistré : ',re:' Appuie sur Enregistrer pour réessayer.',sauve:'Enregistrement…',efface:'effacée',doute:'Mots non compris : ',clav:'Micro : utilise celui du clavier',stop:'Appuie encore quand tu as fini.',arreter:'■ J’ai fini, arrête',analyse:'Analyse…',entend:'Je t’entends, continue…',flou:'J’ai entendu du son mais pas compris les mots. Parle plus près, ou change de langue en haut.',occupe:'Le micro est utilisé par une autre application. Ferme-la et réessaie.',reseau:'Pas de connexion pour la reconnaissance vocale. Vérifie Internet.',langue:'Ce téléphone ne reconnaît pas cette langue. Essaie l’autre bouton en haut.',demarre:'Le micro ne démarre pas. Vérifie l’autorisation du micro, puis ouvre la page dans Chrome.',bloque:'Micro bloqué. Autorise-le dans le navigateur, ou touche le champ du bas et utilise le micro du clavier.'},
+ar:{piece:'شنو البياسة؟',marque:'شنو الماركة؟',modele:'شنو الموديل؟',quantite:'شحال الكمية؟',annee:'أشمن عام ولا نوع؟',pret:'واجد. قول مثلا: ريفيرونس AB 125، ريتروفيزور بوجو 206 ليسر، الكمية 3، البلاصة A12، جديد.',verif:'شوف واش صحيح وقول صافي.',parle:'ورك وهضر',ecoute:'كنسمعك…',rien:'ما سمعت والو. قرب من التيليفون وعاود.',rate:'ما تسجلش : ',re:' عاود ورك على Enregistrer.',sauve:'كيتسجل…',efface:'تمسح',doute:'ما فهمتش: ',clav:'استعمل الميكرو ديال الكلافيي',stop:'ملي تسالي ورك مرة خرى.',arreter:'■ ساليت، حبس',analyse:'كنحلل…',entend:'كنسمعك، كمل…',flou:'سمعت الصوت ولكن ما فهمتش الكلام. قرب، ولا جرب Français الفوق.',occupe:'الميكرو خدام فشي تطبيق آخر. سدو وعاود.',reseau:'ما كاينش الكونيكسيون. شوف الأنترنيت.',langue:'هاد التيليفون ما كيعرفش الدارجة. جرب Français الفوق.',demarre:'الميكرو ما بغاش يخدم. عطيه الإذن وحل الصفحة ف Chrome.',bloque:'الميكرو مسدود. سمح ليه فالمتصفح، ولا استعمل الميكرو ديال الكلافيي فالخانة لتحت.'}};
+function tr(k){return T[LG][k];}
+function langue(l){LG=l;try{localStorage.setItem('lg',l);}catch(e){}[].forEach.call(document.querySelectorAll('#lg button'),function(b){var y=b.getAttribute('data-l')===l;b.className=y?'on':'';b.setAttribute('aria-pressed',y);});mic();}
+function dire(t,l){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l||(A_.test(t)?'ar-MA':'fr-FR');u.rate=1.1;speechSynthesis.speak(u);}catch(e){}}
+function opts(s,a){s.innerHTML='';[''].concat(a||[]).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);});}
+function show(){F.forEach(function(k){if(k==='modele')opts($('f_modele'),(L.modeles[D.marque]||[]).map(String));$('f_'+k).value=D[k]==null?'':D[k];});
+ var used=F.some(function(k){return D[k]!=null&&D[k]!=='';}),m=Parser.manque(D);['piece','marque','modele','quantite'].forEach(function(k){$('l_'+k).classList.toggle('miss',used&&m.indexOf(k)>=0);});
+ $('ok').disabled=busy||m.length>0;var c=$('chips');c.innerHTML='';(D.modele?[]:D.choix||[]).forEach(function(v){var b=document.createElement('button');b.textContent=v;b.onclick=function(){var d0=D.doute;D=Parser.merge(D,{marque:D.marque,modele:String(v)});D.doute=d0;apres();};c.appendChild(b);});}
+function apres(){show();var m=Parser.manque(D);
+ if(m.length){var q=m[0]==='modele'&&D.choix?tr('annee'):tr(m[0]);msg((D.doute?tr('doute')+D.doute+' — ':'')+q,'q');dire(q);return;}
+ if(D.doute){msg(tr('doute')+D.doute+' — '+tr('verif'),'q');dire(tr('verif'));return;}
+ if(D.proche){msg(D.proche+' → '+D.modele+'. '+tr('verif'),'q');dire(tr('verif'));return;}
+ if($('auto').checked)save();else{msg(tr('verif'),'q');dire(resume(D));}}
+function resume(d){return [d.piece,d.marque,d.modele,d.cote,d.quantite!=null&&d.quantite!==''?'quantité '+d.quantite:'',d.reference?'référence '+d.reference:'',d.emplacement,d.etat,d.autres].filter(Boolean).join(', ');}
+function entendre(t){if(busy||!L||!t.trim())return;var at=D.piece||D.marque||D.modele?Parser.manque(D)[0]||'':'',cv=Darija.convert(t,L,at);if(!cv.t&&cv.x){msg(tr('doute')+cv.x,'err');return;}if(A_.test(t))t=cv.t;else t=cv.t===Parser.norm(t)?t:cv.t;var n=Parser.norm(t);
+ if(/DERNIER$/.test(n)&&/^(ANNULE|EFFACE)R? /.test(n)||/^ANNULER?$/.test(n)&&!F.some(function(k){return D[k]!=null&&D[k]!=='';})){annuler();return;}
+ if(/^(VIDER|EFFACER|EFFACE|ANNULER|ANNULE|RECOMMENCER)$/.test(n)){vider();return;}
+ if(/^(VALIDER|ENREGISTRER|OUI|OK|VALIDE)$/.test(n)&&!Parser.manque(D).length){save();return;}
+ var m=Parser.manque(D),has=!!(D.piece||D.marque||D.modele);
+ if(has&&m[0]==='quantite'&&/^\S+( ET)?( \S+)?$/.test(n)){var q=Parser.parse('quantité '+t,ix,{});if(q.quantite!=null&&!q.autres){var d0=D.doute;D=Parser.merge(D,{quantite:q.quantite});D.doute=d0;apres();return;}}
+ var r=Parser.parse(t,ix,{marque:D.marque,modele:D.modele,choix:D.choix,attend:has&&m[0]==='modele'?'modele':''});
+ var dt=[D.doute,cv.x].filter(Boolean).join(' ');D=Parser.merge(D,r);D.doute=dt;apres();}
+function vider(){D={};pend=null;$('txt').value='';show();msg(tr('pret'));}
+function ident(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function save(){if(busy||Parser.manque(D).length)return;busy=true;var d={};F.forEach(function(k){d[k]=D[k]==null?'':String(D[k]);});
+ var key=JSON.stringify(d);if(!pend||pend.key!==key)pend={key:key,id:ident()};d.id=pend.id;show();mic();msg(tr('sauve'));
+ google.script.run.withSuccessHandler(function(r){busy=false;last.unshift({d:d,ligne:r.ligne});journal();vider();mic();msg('Ligne '+r.ligne+' enregistrée : '+resume(d),'ok');dire('Enregistré. '+resume(d),'fr-FR');})
+ .withFailureHandler(function(e){busy=false;show();mic();msg(tr('rate')+e.message+tr('re'),'err');dire(tr('rate'));}).ajouter(d);}
+function journal(){var g=$('log');g.innerHTML='';last.slice(0,8).forEach(function(x){var v=document.createElement('div');v.textContent='Ligne '+x.ligne+' : '+resume(x.d);g.appendChild(v);});if(!last.length)g.innerHTML='<div>Aucun pour le moment.</div>';$('undo').disabled=!last.length||busy;}
+function annuler(){if(!last.length||busy)return;busy=true;$('undo').disabled=true;mic();google.script.run.withSuccessHandler(function(){busy=false;var x=last.shift();journal();mic();msg('Ligne '+x.ligne+' effacée.','ok');dire('Effacé');}).withFailureHandler(function(e){busy=false;journal();mic();msg(e.message,'err');}).annuler(last[0].ligne,last[0].d);}
+function mic(){var b=$('mic');b.disabled=!L||busy||!SR;b.className=on?'on':'';b.textContent=!SR?tr('clav'):on?tr('arreter'):tr('parle');}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var tm={},mot='',fini=null;
+function stopT(){for(var k in tm)clearTimeout(tm[k]);tm={};}
+var arret=null;
+$('mic').onclick=function(){if(on){if(arret)arret();return;}try{speechSynthesis.cancel();}catch(e){}
+ if(!window.isSecureContext){msg('Cette adresse n’est pas en HTTPS : le téléphone bloque le micro.','err');return;}
+ var R=new SR(),mort=false,vu=false,son=false,stopE=false;rec=R;R.lang=LG==='ar'?'ar-MA':'fr-FR';R.interimResults=true;R.continuous=false;R.maxAlternatives=1;mot='';$('txt').value='';
+ fini=function(er){if(mort)return;mort=true;stopT();on=false;fini=null;arret=null;mic();try{R.abort();}catch(e){}
+  var t=mot.trim();if(t){entendre(t);return;}
+  var m={'not-allowed':tr('bloque'),'service-not-allowed':tr('bloque'),'audio-capture':tr('occupe'),'network':tr('reseau'),'language-not-supported':tr('langue'),'demarre':tr('demarre')}[er]||(son?tr('flou'):tr('rien'));msg(m,'err');};
+ /* 1er appui pendant l'ecoute : on termine et on attend le texte 2,5 s ; 2e appui : arret immediat */
+ arret=function(){if(stopE||!vu){fini('');return;}stopE=true;stopT();$('mic').textContent=tr('analyse');msg(tr('analyse'));tm.a=setTimeout(function(){if(fini)fini('');},2500);try{R.stop();}catch(e){}};
+ R.onstart=function(){if(mort)return;vu=true;clearTimeout(tm.d);msg(tr('ecoute')+' '+tr('stop'));tm.s=setTimeout(function(){if(arret)arret();},8000);};
+ R.onspeechstart=R.onsoundstart=function(){if(mort||son)return;son=true;if(!stopE){msg(tr('entend'));clearTimeout(tm.s);tm.s=setTimeout(function(){if(arret)arret();},12000);}};
+ R.onresult=function(e){if(mort)return;var s='';for(var i=0;i<e.results.length;i++){var x=e.results[i][0].transcript.trim();if(!x)continue;s=s&&x.indexOf(s)===0?x:(s+' '+x).trim();}
+  if(s){mot=s;$('txt').value=s;}vu=true;clearTimeout(tm.d);clearTimeout(tm.s);clearTimeout(tm.p);tm.p=setTimeout(function(){if(fini)fini('');},stopE||e.results.length&&e.results[e.results.length-1].isFinal?500:2200);};
+ R.onerror=function(e){if(e.error!=='aborted'&&fini&&!mort)fini(e.error);};
+ R.onend=function(){if(!mort&&fini)fini('');};
+ on=true;mic();tm.d=setTimeout(function(){if(!vu&&fini)fini('demarre');},10000);tm.m=setTimeout(function(){if(fini)fini('');},30000);
+ try{R.start();}catch(e){fini('demarre');}};
+$('txt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();entendre($('txt').value);$('txt').blur();}});
+[].forEach.call(document.querySelectorAll('#lg button'),function(b){b.onclick=function(){if(on&&fini){mot='';fini('');}langue(b.getAttribute('data-l'));if(L&&!D.piece&&!D.marque&&!D.modele)msg(tr('pret'));};});
+$('ok').onclick=save;$('vider').onclick=vider;$('undo').onclick=annuler;
+langue(LG);
+F.forEach(function(k){$('f_'+k).addEventListener('change',function(){D[k]=this.value;if(k==='marque'){D.modele='';D.choix=null;}if(k==='modele')D.choix=null;D.proche=null;D.doute='';show();});});
+function charger(){google.script.run.withSuccessHandler(function(l){L=l;ix=Parser.build(L);opts($('f_piece'),L.pieces);opts($('f_marque'),Object.keys(L.modeles));opts($('f_cote'),L.cotes);opts($('f_etat'),L.etats);vider();mic();}).withFailureHandler(function(e){msg('Listes non chargées : '+e.message,'err');}).listes();}
+$('porte').onsubmit=function(e){e.preventDefault();CODE=$('pcode').value.trim();if(!CODE)return;try{localStorage.setItem('code',CODE);}catch(x){}$('porte').hidden=true;msg('Chargement des listes…');charger();};
+charger();
+</script></body></html>
