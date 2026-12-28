@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 <label>Emplacement<input id="f_emplacement"></label><label>Autres<input id="f_autres"></label></div>
 <div class="row"><button id="vider">Vider</button><button id="ok" class="p" disabled>Enregistrer</button></div>
-<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 4</p></main>
+<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 5<span id="mode"></span></p></main>
 <footer><div><input id="txt" dir="auto" aria-label="Phrase" placeholder="Ou écris / dicte ici avec le clavier" enterkeyhint="go"><button id="mic" disabled>Appuie et parle</button></div></footer>
 <script>
 var Parser=(function(){
@@ -190,8 +190,8 @@ var F=['reference','piece','marque','modele','cote','autres','quantite','emplace
 var A_=/[\u0600-\u06FF]/;function $(i){return document.getElementById(i);}
 function msg(t,c){$('msg').textContent=t;$('msg').className=c||'';}
 var LG='ar';try{LG=localStorage.getItem('lg')||'ar';}catch(e){}
-var T={fr:{piece:'Quelle pièce ?',marque:'Quelle marque ?',modele:'Quel modèle ?',quantite:'Quelle quantité ?',annee:'Quelle année ou version ?',pret:'Prêt. Dis par exemple : référence AB 125, rétroviseur Peugeot 206 gauche, quantité 3, emplacement A12, neuf.',verif:'Vérifie puis appuie sur Enregistrer.',parle:'Appuie et parle',ecoute:'Je t’écoute…',rien:'Je n’ai rien entendu. Réessaie plus près du téléphone.',rate:'Pas enregistré : ',re:' Appuie sur Enregistrer pour réessayer.',sauve:'Enregistrement…',efface:'effacée',doute:'Mots non compris : ',clav:'Micro : utilise celui du clavier',stop:'Appuie encore quand tu as fini.',arreter:'■ J’ai fini, arrête',analyse:'Analyse…',entend:'Je t’entends, continue…',flou:'J’ai entendu du son mais pas compris les mots. Parle plus près, ou change de langue en haut.',occupe:'Le micro est utilisé par une autre application. Ferme-la et réessaie.',reseau:'Pas de connexion pour la reconnaissance vocale. Vérifie Internet.',langue:'Ce téléphone ne reconnaît pas cette langue. Essaie l’autre bouton en haut.',demarre:'Le micro ne démarre pas. Vérifie l’autorisation du micro, puis ouvre la page dans Chrome.',bloque:'Micro bloqué. Autorise-le dans le navigateur, ou touche le champ du bas et utilise le micro du clavier.'},
-ar:{piece:'شنو البياسة؟',marque:'شنو الماركة؟',modele:'شنو الموديل؟',quantite:'شحال الكمية؟',annee:'أشمن عام ولا نوع؟',pret:'واجد. قول مثلا: ريفيرونس AB 125، ريتروفيزور بوجو 206 ليسر، الكمية 3، البلاصة A12، جديد.',verif:'شوف واش صحيح وقول صافي.',parle:'ورك وهضر',ecoute:'كنسمعك…',rien:'ما سمعت والو. قرب من التيليفون وعاود.',rate:'ما تسجلش : ',re:' عاود ورك على Enregistrer.',sauve:'كيتسجل…',efface:'تمسح',doute:'ما فهمتش: ',clav:'استعمل الميكرو ديال الكلافيي',stop:'ملي تسالي ورك مرة خرى.',arreter:'■ ساليت، حبس',analyse:'كنحلل…',entend:'كنسمعك، كمل…',flou:'سمعت الصوت ولكن ما فهمتش الكلام. قرب، ولا جرب Français الفوق.',occupe:'الميكرو خدام فشي تطبيق آخر. سدو وعاود.',reseau:'ما كاينش الكونيكسيون. شوف الأنترنيت.',langue:'هاد التيليفون ما كيعرفش الدارجة. جرب Français الفوق.',demarre:'الميكرو ما بغاش يخدم. عطيه الإذن وحل الصفحة ف Chrome.',bloque:'الميكرو مسدود. سمح ليه فالمتصفح، ولا استعمل الميكرو ديال الكلافيي فالخانة لتحت.'}};
+var T={fr:{piece:'Quelle pièce ?',marque:'Quelle marque ?',modele:'Quel modèle ?',quantite:'Quelle quantité ?',annee:'Quelle année ou version ?',pret:'Prêt. Dis par exemple : référence AB 125, rétroviseur Peugeot 206 gauche, quantité 3, emplacement A12, neuf.',verif:'Vérifie puis appuie sur Enregistrer.',parle:'Appuie et parle',ecoute:'Je t’écoute…',rien:'Je n’ai rien entendu. Réessaie plus près du téléphone.',rate:'Pas enregistré : ',re:' Appuie sur Enregistrer pour réessayer.',sauve:'Enregistrement…',efface:'effacée',doute:'Mots non compris : ',clav:'Micro : utilise celui du clavier',stop:'Appuie encore quand tu as fini.',arreter:'■ J’ai fini, arrête',sansia:'L’analyse IA ne répond pas, je passe en mode simple. Réessaie.',analyse:'Analyse…',entend:'Je t’entends, continue…',flou:'J’ai entendu du son mais pas compris les mots. Parle plus près, ou change de langue en haut.',occupe:'Le micro est utilisé par une autre application. Ferme-la et réessaie.',reseau:'Pas de connexion pour la reconnaissance vocale. Vérifie Internet.',langue:'Ce téléphone ne reconnaît pas cette langue. Essaie l’autre bouton en haut.',demarre:'Le micro ne démarre pas. Vérifie l’autorisation du micro, puis ouvre la page dans Chrome.',bloque:'Micro bloqué. Autorise-le dans le navigateur, ou touche le champ du bas et utilise le micro du clavier.'},
+ar:{piece:'شنو البياسة؟',marque:'شنو الماركة؟',modele:'شنو الموديل؟',quantite:'شحال الكمية؟',annee:'أشمن عام ولا نوع؟',pret:'واجد. قول مثلا: ريفيرونس AB 125، ريتروفيزور بوجو 206 ليسر، الكمية 3، البلاصة A12، جديد.',verif:'شوف واش صحيح وقول صافي.',parle:'ورك وهضر',ecoute:'كنسمعك…',rien:'ما سمعت والو. قرب من التيليفون وعاود.',rate:'ما تسجلش : ',re:' عاود ورك على Enregistrer.',sauve:'كيتسجل…',efface:'تمسح',doute:'ما فهمتش: ',clav:'استعمل الميكرو ديال الكلافيي',stop:'ملي تسالي ورك مرة خرى.',arreter:'■ ساليت، حبس',sansia:'الذكاء الاصطناعي ما جاوبش، دزت للوضع العادي. عاود.',analyse:'كنحلل…',entend:'كنسمعك، كمل…',flou:'سمعت الصوت ولكن ما فهمتش الكلام. قرب، ولا جرب Français الفوق.',occupe:'الميكرو خدام فشي تطبيق آخر. سدو وعاود.',reseau:'ما كاينش الكونيكسيون. شوف الأنترنيت.',langue:'هاد التيليفون ما كيعرفش الدارجة. جرب Français الفوق.',demarre:'الميكرو ما بغاش يخدم. عطيه الإذن وحل الصفحة ف Chrome.',bloque:'الميكرو مسدود. سمح ليه فالمتصفح، ولا استعمل الميكرو ديال الكلافيي فالخانة لتحت.'}};
 function tr(k){return T[LG][k];}
 function langue(l){LG=l;try{localStorage.setItem('lg',l);}catch(e){}[].forEach.call(document.querySelectorAll('#lg button'),function(b){var y=b.getAttribute('data-l')===l;b.className=y?'on':'';b.setAttribute('aria-pressed',y);});mic();}
 function dire(t,l){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l||(A_.test(t)?'ar-MA':'fr-FR');u.rate=1.1;speechSynthesis.speak(u);}catch(e){}}
@@ -221,14 +221,52 @@ function save(){if(busy||Parser.manque(D).length)return;busy=true;var d={};F.for
  .withFailureHandler(function(e){busy=false;show();mic();msg(tr('rate')+e.message+tr('re'),'err');dire(tr('rate'));}).ajouter(d);}
 function journal(){var g=$('log');g.innerHTML='';last.slice(0,8).forEach(function(x){var v=document.createElement('div');v.textContent='Ligne '+x.ligne+' : '+resume(x.d);g.appendChild(v);});if(!last.length)g.innerHTML='<div>Aucun pour le moment.</div>';$('undo').disabled=!last.length||busy;}
 function annuler(){if(!last.length||busy)return;busy=true;$('undo').disabled=true;mic();google.script.run.withSuccessHandler(function(){busy=false;var x=last.shift();journal();mic();msg('Ligne '+x.ligne+' effacée.','ok');dire('Effacé');}).withFailureHandler(function(e){busy=false;journal();mic();msg(e.message,'err');}).annuler(last[0].ligne,last[0].d);}
-function mic(){var b=$('mic');b.disabled=!L||busy||!SR;b.className=on?'on':'';b.textContent=!SR?tr('clav'):on?tr('arreter'):tr('parle');}
+function mic(){var b=$('mic'),SR=window.SpeechRecognition||window.webkitSpeechRecognition||(L&&L.ia);b.disabled=!L||busy||!SR;b.className=on?'on':'';b.textContent=!SR?tr('clav'):on?tr('arreter'):tr('parle');}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function note(t){var c=Darija.convert(t,L,''),p=Parser.parse(c.t,ix,{marque:D.marque,modele:D.modele,choix:D.choix,attend:''});return (p.piece?3:0)+(p.marque?2:0)+(p.modele?3:p.choix?1.5:0)+(p.cote?1:0)+(p.quantite!=null?1.5:0)+(p.etat?1:0)+(p.emplacement?1:0)-(p.autres?p.autres.split(' ').length*.5:0)-(c.x?c.x.split(' ').length*.7:0);}
+function meilleur(r,av){var b='',bs=-99;for(var i=0;i<r.length;i++){var t=(r[i].transcript||'').trim();if(!t)continue;var s=0;try{s=note((av?av+' ':'')+t);}catch(e){}s-=i*.05;if(s>bs){bs=s;b=t;}}return b;}
 var tm={},mot='',fini=null;
 function stopT(){for(var k in tm)clearTimeout(tm[k]);tm={};}
 var arret=null;
+/* ---- mode IA : on enregistre la voix, le service l'analyse avec les listes ---- */
+function wav(b){var n=b.length,v=new DataView(new ArrayBuffer(44+n*2));function s(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);for(var i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,b[i]))*32767,true);
+ var u=new Uint8Array(v.buffer),t='';for(i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t);}
+function reech(bl,sr){var n=0;bl.forEach(function(b){n+=b.length;});var a=new Float32Array(n),p=0;bl.forEach(function(b){a.set(b,p);p+=b.length;});var k=sr/16000;if(k<=1)return a;var o=new Float32Array(Math.floor(n/k)),mx=0;for(var i=0;i<o.length;i++){var d=Math.floor(i*k),f=Math.min(n,Math.floor((i+1)*k)),s=0;for(var j=d;j<f;j++)s+=a[j];o[i]=s/(f-d||1);mx=Math.max(mx,Math.abs(o[i]));}if(mx>.005&&mx<.6)for(i=0;i<o.length;i++)o[i]*=.8/mx;return o;}
+function ecouteIA(){on=true;mic();msg(tr('ecoute')+' '+tr('stop'));$('txt').value='';var flux=null,cx=null,nd=null,bl=[],fin=false,parle=0,bruit=.01,calme=0,deb=Date.now();
+ function couper(){try{if(nd){nd.onaudioprocess=null;nd.disconnect();}}catch(e){}try{if(flux)flux.getTracks().forEach(function(x){x.stop();});}catch(e){}try{if(cx)cx.close();}catch(e){}}
+ function finir(er){if(fin)return;fin=true;stopT();fini=null;arret=null;var sr=cx?cx.sampleRate:0;couper();on=false;
+  if(er||!bl.length||!parle){mic();msg(er?tr(er):tr('rien'),'err');return;}
+  busy=true;mic();$('mic').textContent=tr('analyse');msg(tr('analyse'));var f={};F.forEach(function(k){if(D[k]!=null&&D[k]!=='')f[k]=D[k];});if(D.choix)f.choix_possibles=D.choix;
+  appel({action:'entendre',audio:wav(reech(bl,sr)),fiche:f},function(o){busy=false;mic();recu(o||{});},function(e){busy=false;mic();if(/^IA_/.test(e.message)){L.ia=false;modeTxt();mic();if(e.message!=='IA_CLE')setTimeout(function(){L.ia=true;modeTxt();mic();},60000);msg(tr('sansia')+' ('+e.message+')','err');}else msg(e.message,'err');});}
+ fini=function(){finir('');};arret=function(){finir('');};
+ var pret=false;try{cx=new (window.AudioContext||window.webkitAudioContext)();if(cx.resume)cx.resume();}catch(e){}
+ tm.d=setTimeout(function(){if(!pret)finir('demarre');},20000);
+ navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}).then(function(s){flux=s;if(fin){couper();return;}
+  if(!cx){finir('demarre');return;}if(cx.resume)cx.resume();pret=true;clearTimeout(tm.d);deb=Date.now();
+  var so=cx.createMediaStreamSource(s);nd=cx.createScriptProcessor(4096,1,1);nd.onaudioprocess=function(e){if(fin)return;var a=e.inputBuffer.getChannelData(0),q=0;bl.push(new Float32Array(a));for(var i=0;i<a.length;i+=4)q+=a[i]*a[i];q=Math.sqrt(q/(a.length/4));var t=Date.now();
+   if(q>Math.max(.012,bruit*2.5)){if(!parle)msg(tr('entend'));parle=t;calme=0;}else{bruit=bruit*.95+q*.05;}
+   if(parle&&t-parle>2000||!parle&&t-deb>9000||t-deb>25000)finir('');};
+  so.connect(nd);nd.connect(cx.destination);
+ }).catch(function(e){finir(/NotAllowed|Security/.test(e.name)?'bloque':/NotReadable|Abort/.test(e.name)?'occupe':'demarre');});}
+function dans(l,v){if(v==null||v==='')return'';var n=Parser.norm(v);for(var i=0;i<l.length;i++)if(Parser.norm(l[i])===n)return String(l[i]);return'';}
+function recu(o){var t=function(k){return o[k]==null||/^null$/i.test(o[k])?'':String(o[k]).trim();};$('txt').value=t('texte');
+ if(o.commande==='annuler'){annuler();return;}if(o.commande==='vider'){vider();return;}
+ var r={},x=t('piece');if(x){x=dans(L.pieces,x)||Parser.parse(x,ix,{}).piece;if(x)r.piece=x;}
+ var ma=dans(Object.keys(L.modeles),t('marque')),mo=t('modele'),an=/^(19|20)\d\d$/.test(t('annee'))?t('annee'):'';
+ if(ma)r.marque=ma;
+ if(mo||an){var b=ma||(!mo?D.marque:'')||'',li=b?L.modeles[b]:[],ex=dans(li,mo+(an?' '+an:''));
+  if(ex)r.modele=ex;else{var p=Parser.parse((b+' '+mo+' '+an).trim(),ix,{marque:D.marque,choix:D.choix,attend:mo?'':'modele'});if(p.marque)r.marque=p.marque;if(p.modele)r.modele=p.modele;if(p.choix)r.choix=p.choix;if(p.proche)r.proche=p.proche;}
+  if(r.modele&&!r.marque&&b)r.marque=b;}
+ x=dans(L.cotes,t('cote'));if(x)r.cote=x;x=dans(L.etats,t('etat'));if(x)r.etat=x;
+ if(/^\d{1,5}$/.test(t('quantite')))r.quantite=+t('quantite');
+ if(t('reference'))r.reference=t('reference').toUpperCase().replace(/\s+/g,'');if(t('emplacement'))r.emplacement=t('emplacement').toUpperCase();if(t('autres'))r.autres=Parser.norm(t('autres'));
+ if(!Object.keys(r).length){if(o.commande==='valider'&&!Parser.manque(D).length){save();return;}msg(tr('flou'),'err');return;}
+ D=Parser.merge(D,r);apres();}
+function modeTxt(){$('mode').textContent=L&&L.ia?' · analyse IA':' · mode simple';}
 $('mic').onclick=function(){if(on){if(arret)arret();return;}try{speechSynthesis.cancel();}catch(e){}
+ if(L.ia&&window.isSecureContext&&navigator.mediaDevices){ecouteIA();return;}
  if(!window.isSecureContext){msg('Cette adresse n’est pas en HTTPS : le téléphone bloque le micro.','err');return;}
- var R=new SR(),mort=false,vu=false,son=false,stopE=false;rec=R;R.lang=LG==='ar'?'ar-MA':'fr-FR';R.interimResults=true;R.continuous=false;R.maxAlternatives=1;mot='';$('txt').value='';
+ var R=new SR(),mort=false,vu=false,son=false,stopE=false;rec=R;R.lang=LG==='ar'?'ar-MA':'fr-FR';R.interimResults=true;R.continuous=false;R.maxAlternatives=6;mot='';$('txt').value='';
  fini=function(er){if(mort)return;mort=true;stopT();on=false;fini=null;arret=null;mic();try{R.abort();}catch(e){}
   var t=mot.trim();if(t){entendre(t);return;}
   var m={'not-allowed':tr('bloque'),'service-not-allowed':tr('bloque'),'audio-capture':tr('occupe'),'network':tr('reseau'),'language-not-supported':tr('langue'),'demarre':tr('demarre')}[er]||(son?tr('flou'):tr('rien'));msg(m,'err');};
@@ -236,7 +274,7 @@ $('mic').onclick=function(){if(on){if(arret)arret();return;}try{speechSynthesis.
  arret=function(){if(stopE||!vu){fini('');return;}stopE=true;stopT();$('mic').textContent=tr('analyse');msg(tr('analyse'));tm.a=setTimeout(function(){if(fini)fini('');},2500);try{R.stop();}catch(e){}};
  R.onstart=function(){if(mort)return;vu=true;clearTimeout(tm.d);msg(tr('ecoute')+' '+tr('stop'));tm.s=setTimeout(function(){if(arret)arret();},8000);};
  R.onspeechstart=R.onsoundstart=function(){if(mort||son)return;son=true;if(!stopE){msg(tr('entend'));clearTimeout(tm.s);tm.s=setTimeout(function(){if(arret)arret();},12000);}};
- R.onresult=function(e){if(mort)return;var s='';for(var i=0;i<e.results.length;i++){var x=e.results[i][0].transcript.trim();if(!x)continue;s=s&&x.indexOf(s)===0?x:(s+' '+x).trim();}
+ R.onresult=function(e){if(mort)return;var s='';for(var i=0;i<e.results.length;i++){var x=meilleur(e.results[i],s);if(!x)continue;s=s&&x.indexOf(s)===0?x:(s+' '+x).trim();}
   if(s){mot=s;$('txt').value=s;}vu=true;clearTimeout(tm.d);clearTimeout(tm.s);clearTimeout(tm.p);tm.p=setTimeout(function(){if(fini)fini('');},stopE||e.results.length&&e.results[e.results.length-1].isFinal?500:2200);};
  R.onerror=function(e){if(e.error!=='aborted'&&fini&&!mort)fini(e.error);};
  R.onend=function(){if(!mort&&fini)fini('');};
@@ -247,7 +285,7 @@ $('txt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDef
 $('ok').onclick=save;$('vider').onclick=vider;$('undo').onclick=annuler;
 langue(LG);
 F.forEach(function(k){$('f_'+k).addEventListener('change',function(){D[k]=this.value;if(k==='marque'){D.modele='';D.choix=null;}if(k==='modele')D.choix=null;D.proche=null;D.doute='';show();});});
-function charger(){google.script.run.withSuccessHandler(function(l){L=l;ix=Parser.build(L);opts($('f_piece'),L.pieces);opts($('f_marque'),Object.keys(L.modeles));opts($('f_cote'),L.cotes);opts($('f_etat'),L.etats);vider();mic();}).withFailureHandler(function(e){msg('Listes non chargées : '+e.message,'err');}).listes();}
+function charger(){google.script.run.withSuccessHandler(function(l){L=l;ix=Parser.build(L);modeTxt();opts($('f_piece'),L.pieces);opts($('f_marque'),Object.keys(L.modeles));opts($('f_cote'),L.cotes);opts($('f_etat'),L.etats);vider();mic();}).withFailureHandler(function(e){msg('Listes non chargées : '+e.message,'err');}).listes();}
 $('porte').onsubmit=function(e){e.preventDefault();CODE=$('pcode').value.trim();if(!CODE)return;try{localStorage.setItem('code',CODE);}catch(x){}$('porte').hidden=true;msg('Chargement des listes…');charger();};
 charger();
 </script></body></html>
