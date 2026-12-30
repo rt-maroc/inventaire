@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 <label id="l_emplacement">Emplacement<input id="f_emplacement" list="zones" autocapitalize="characters" autocomplete="off"></label><datalist id="zones"><option>A<option>B<option>C<option>D<option>E<option>F</datalist><label>Autres<input id="f_autres"></label></div>
 <div class="row"><button id="vider">Vider</button></div>
-<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 12<span id="mode"></span></p></main>
+<h2>Derniers articles entrés sur ce téléphone</h2><div id="log"><div>Aucun pour le moment.</div></div><div class="row"><button id="undo" disabled>Annuler le dernier</button></div><p style="text-align:center;font-size:13px;color:#4a5a72">Version 14<span id="mode"></span></p></main>
 <footer><div><button id="ok" hidden>Valider</button><input id="txt" dir="auto" aria-label="Phrase" placeholder="Ou écris / dicte ici avec le clavier" enterkeyhint="go"><div id="bas"><button id="cam" disabled>Scanner</button><button id="mic" disabled>Appuie et parle</button></div></div></footer>
 <div id="scan" hidden><video id="vid" playsinline muted></video><div id="cadre"></div><div id="stxt" dir="auto" role="status"></div><div id="sbas"><button id="sfin">✕</button><button id="slum" hidden>🔦</button><button id="sia">Photo IA</button></div></div>
 <script>
@@ -125,7 +125,7 @@ function merge(d,r){var o={};['piece','marque','modele','cote','autres','referen
  for(var k in r)o[k]=(k==='autres'&&d.autres)?d.autres+' '+r.autres:r[k];
  if(r.modele){o.choix=null;o.proche=r.proche||null;}else if(r.choix){o.modele='';o.proche=null;}
  return o;}
-function manque(d){var m=[];if(!d.piece)m.push('piece');if(!d.marque)m.push('marque');if(!d.modele)m.push('modele');if(d.quantite==null||d.quantite==='')m.push('quantite');if(!String(d.emplacement==null?'':d.emplacement).trim())m.push('emplacement');return m;}
+function manque(d){var m=[];if(!d.piece)m.push('piece');if(!d.marque)m.push('marque');if(!d.modele&&!/\bCLE\b/.test(d.piece||''))m.push('modele');if(d.quantite==null||d.quantite==='')m.push('quantite');if(!String(d.emplacement==null?'':d.emplacement).trim())m.push('emplacement');return m;}
 return{build:build,parse:parse,merge:merge,manque:manque,norm:norm};})();
 var Darija=(function(){
 var A=/[\u0600-\u06FF]/;
